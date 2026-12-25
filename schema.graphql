@@ -1,0 +1,762 @@
+"What an application must have been granted to ask for a field: any one of these."
+directive @needs(anyOf: [String!]!) on FIELD_DEFINITION
+
+"A moment, as RFC 3339 writes it: `2026-12-24T18:30:00Z`."
+scalar DateTime
+
+"A day: `2026-12-24`."
+scalar Date
+
+"A whole address, ready to open or to put in an image tag."
+scalar Url
+
+"What can be asked."
+type Query {
+  """
+  One anime, by its `id` or by its number on Shikimori, which is also the
+  number in its address on acyka.cc. Give exactly one of the two.
+  """
+  anime(id: ID, shikimoriId: Int): Anime @needs(anyOf: ["catalog:read"])
+
+  "The catalogue, a page at a time."
+  catalog(
+    "Which anime. Every part narrows; without a filter it is everything."
+    filter: AnimeFilter
+    sort: AnimeSort = POPULAR
+    "How many, up to 100."
+    first: Int = 30
+    "Where to go on from: the `next` of the page before."
+    after: String
+  ): AnimePage! @needs(anyOf: ["catalog:read"])
+
+  "Something to watch, picked at random. A new one every time."
+  randomAnime: Anime @needs(anyOf: ["catalog:read"])
+
+  "How many anime `catalog` would go through with the same filter."
+  animeCount(filter: AnimeFilter): Int! @needs(anyOf: ["catalog:read"])
+
+  "Every genre the catalogue has, by the names `AnimeFilter.genres` takes."
+  genres(lang: Lang = EN): [String!]! @needs(anyOf: ["catalog:read"])
+
+  "The episodes of the coming week, in the order they air."
+  schedule: [Airing!]! @needs(anyOf: ["catalog:read"])
+
+  character(id: ID!): Character @needs(anyOf: ["catalog:read"])
+
+  "Somebody who made an anime or voiced a character."
+  person(id: ID!): Person @needs(anyOf: ["catalog:read"])
+
+  "One text, looked for everywhere at once."
+  search(text: String!): SearchResult! @needs(anyOf: ["catalog:read"])
+
+  "Somebody's profile, by any name they go by."
+  user(nickname: String!): User @needs(anyOf: ["people:read"])
+
+  "A list by its `code`, the last part of its address. A list the reader may not see is `null`, like one that does not exist."
+  list(code: String!): List @needs(anyOf: ["lists:read", "people:read"])
+
+  """
+  What people wrote, the newest first: everybody, one person, or about one
+  anime. Give at most one of the two. Answers and what is said under a list are
+  not here: see `replies` and `List.comments`.
+  """
+  posts(
+    "By any name they go by."
+    author: String
+    animeId: ID
+    first: Int = 30
+    after: String
+  ): PostPage! @needs(anyOf: ["people:read", "social:read"])
+
+  "One post. `null` for one that is gone, or that the reader may not see."
+  post(id: ID!): Post @needs(anyOf: ["people:read", "social:read"])
+
+  "The answers under a post, the newest first."
+  replies(postId: ID!, first: Int = 30, after: String): PostPage! @needs(anyOf: ["people:read", "social:read"])
+
+  "The person who signed in to your application. `null` when the token has nobody behind it."
+  viewer: Viewer
+}
+
+"What can be changed. Every change answers with the thing it changed. One that was refused is `null` with an error at its name, and the ones beside it stand."
+type Mutation {
+  "Put an anime under a status, or take it out from under one with `null`. The episode and the score stay."
+  setStatus(
+    animeId: ID!
+    "It has to be written, even when it is `null`."
+    status: WatchStatus
+  ): Entry @needs(anyOf: ["lists:write"])
+
+  "Say which episode the person has watched up to. The first episode of an anime with no status, or a planned one, makes it `WATCHING`."
+  setProgress(animeId: ID!, episode: Int!, rewatching: Boolean): Entry @needs(anyOf: ["lists:write"])
+
+  "Score an anime from 1 to 10, or take the score back with `null`."
+  rate(
+    animeId: ID!
+    "It has to be written, even when it is `null`."
+    score: Int
+  ): Entry @needs(anyOf: ["lists:write"])
+
+  "Make a list. It is private until it is made public."
+  createList(input: NewList!): List @needs(anyOf: ["lists:write"])
+
+  "Change what a list is called, says and looks like, and who sees it. What is left out stays."
+  updateList(id: ID!, input: ListChange!): List @needs(anyOf: ["lists:write"])
+
+  "Delete a list with everything in it. Answers with its `id`."
+  deleteList(id: ID!): ID @needs(anyOf: ["lists:write"])
+
+  "Put an anime in a list. When it is there already, only the note changes. An anime has one status, so putting it in a status list takes it out of the other ones."
+  addToList(
+    listId: ID!
+    animeId: ID!
+    note: String
+  ): List @needs(anyOf: ["lists:write"])
+
+  "Take an anime out of a list. One that is not there is not an error."
+  removeFromList(listId: ID!, animeId: ID!): List @needs(anyOf: ["lists:write"])
+
+  "Write a post: on the person's timeline, about an anime, or under another post."
+  createPost(input: NewPost!): Post @needs(anyOf: ["social:write"])
+
+  "Say something under a list, or about one anime in it. The owner may have closed it to answers."
+  commentOnList(
+    listId: ID!
+    text: String!
+    animeId: ID
+  ): Post @needs(anyOf: ["social:write"])
+
+  "Delete a post of the person's own. Answers with its `id`."
+  deletePost(id: ID!): ID @needs(anyOf: ["social:write"])
+
+  "Vote on a post: 1 is up, -1 is down, 0 takes the vote back. Answers with the vote."
+  vote(postId: ID!, value: Int!): Int @needs(anyOf: ["social:write"])
+
+  "Keep somebody's list among the person's saved ones."
+  saveList(listId: ID!): List @needs(anyOf: ["lists:write"])
+
+  "Take a list out of the saved ones. One that is not there is not an error."
+  unsaveList(listId: ID!): List @needs(anyOf: ["lists:write"])
+
+  "Follow somebody. Following them already is not an error."
+  follow(userId: ID!): User @needs(anyOf: ["social:write"])
+
+  "Stop following somebody. Not following them is not an error."
+  unfollow(userId: ID!): User @needs(anyOf: ["social:write"])
+}
+
+"One title of the catalogue: a series, a film, a special."
+type Anime {
+  id: ID!
+  "Its number on Shikimori, and in its address on acyka.cc."
+  shikimoriId: Int!
+  "Its page on acyka.cc."
+  url: Url!
+  "The name to show, in the language you ask for."
+  name(lang: Lang = EN): String!
+  "The other name, to show under the first. Never the same text twice."
+  originalName(lang: Lang = EN): String
+  "Every name it has."
+  names: AnimeNames!
+  description(lang: Lang = EN): String
+  poster: Url
+  kind: AnimeKind!
+  status: AiringStatus
+  "The year it began."
+  year: Int
+  airedFrom: Date
+  airedTo: Date
+  "How many episodes it has. `null` when nobody knows yet."
+  episodes: Int
+  "How long one episode is, in minutes."
+  episodeMinutes: Int
+  ageRating: AgeRating
+  "It is for adults only. People who have not switched 18+ on never get these."
+  adult: Boolean!
+  score: Score!
+  genres(lang: Lang = EN): [String!]!
+  studios: [String!]!
+  screenshots: [Url!]!
+  "Frames from each episode. Episodes without any are left out."
+  episodeFrames: [EpisodeFrames!]!
+  "Its whole franchise by year, this anime included."
+  franchise: [FranchiseEntry!]!
+  "Up to twelve like it, the closest first."
+  similar: [Anime!]!
+  "Its characters, the main ones first."
+  characters(first: Int = 30, after: String): CharacterCreditPage!
+  "Who made it, and what each of them did."
+  staff(first: Int = 30, after: String): StaffCreditPage!
+  "What the signed-in person has about it: status, episode, score. `null` when there is nothing, or nobody."
+  entry: Entry @needs(anyOf: ["lists:read"])
+}
+
+"Every name an anime has."
+type AnimeNames {
+  english: String
+  romaji: String
+  native: String
+  russian: String
+  synonyms: [String!]!
+}
+
+"What people think of an anime, out of ten."
+type Score {
+  "The one number to show. `null` until there is something to count."
+  value: Float
+  "The average of the scores given on Acyka."
+  acyka: Float
+  "How many scores were given on Acyka."
+  votes: Int!
+  "The score it has outside Acyka."
+  outside: Float
+}
+
+"Frames from one episode."
+type EpisodeFrames {
+  episode: Int!
+  frames: [Url!]!
+}
+
+"One anime of a franchise."
+type FranchiseEntry {
+  anime: Anime!
+  "The one you asked about."
+  current: Boolean!
+}
+
+"An episode on the schedule."
+type Airing {
+  anime: Anime
+  episode: Int!
+  "The day it airs, in UTC."
+  date: Date!
+  "The moment it airs. `null` when only the day is known."
+  at: DateTime
+  "It has aired already."
+  aired: Boolean!
+  "It can be watched on Acyka already."
+  available: Boolean!
+}
+
+"What one text found."
+type SearchResult {
+  text: String!
+  "The most watched first."
+  animes(first: Int = 6): [Anime!]!
+  characters(first: Int = 4): [Character!]!
+  people(first: Int = 4): [Person!]!
+  users(first: Int = 4): [User!]! @needs(anyOf: ["people:read"])
+  "The newest first."
+  posts(first: Int = 3): [Post!]! @needs(anyOf: ["people:read", "social:read"])
+}
+
+"Somebody in an anime."
+type Character {
+  id: ID!
+  shikimoriId: Int!
+  "Their page on acyka.cc."
+  url: Url!
+  name(lang: Lang = EN): String!
+  originalName(lang: Lang = EN): String
+  poster: Url
+  "How many anime they are in."
+  animeCount: Int!
+  "The anime they are in, the most watched first."
+  animes(first: Int = 30, after: String): AppearancePage!
+  "Everybody who voiced them, the Japanese voice first."
+  voices: [Voice!]!
+}
+
+"Somebody who made an anime or voiced a character."
+type Person {
+  id: ID!
+  shikimoriId: Int!
+  "Their page on acyka.cc."
+  url: Url!
+  name(lang: Lang = EN): String!
+  originalName(lang: Lang = EN): String
+  "Their name in Japanese script."
+  nativeName: String
+  poster: Url
+  website: String
+  voiceActor: Boolean!
+  mangaka: Boolean!
+  producer: Boolean!
+  "How many anime they worked on."
+  animeCount: Int!
+  "How many characters they voiced."
+  roleCount: Int!
+  "The anime they worked on, the most watched first."
+  animes(first: Int = 30, after: String): AppearancePage!
+  "The characters they voiced, and in what."
+  roles(first: Int = 30, after: String): VoicedRolePage!
+}
+
+"A character in one anime."
+type CharacterCredit {
+  character: Character!
+  "One of the main characters."
+  main: Boolean!
+  roles: [String!]!
+  "Who voiced them in this anime, the Japanese voice first."
+  voices: [Voice!]!
+}
+
+"Somebody's work on one anime."
+type StaffCredit {
+  person: Person!
+  "What they did: Director, Original Creator, Music."
+  roles: [String!]!
+}
+
+"An anime somebody is in or worked on."
+type Appearance {
+  anime: Anime!
+  "What they were there: Main, Supporting, Director."
+  roles: [String!]!
+}
+
+"A character somebody voiced, and the anime it was in."
+type VoicedRole {
+  character: Character!
+  anime: Anime!
+}
+
+"Who speaks for a character, and in which language."
+type Voice {
+  person: Person!
+  "A language tag: `ja` for the original. `null` when nobody has said."
+  language: String
+}
+
+"Somebody's profile. What they keep to themselves is `null`."
+type User {
+  id: ID!
+  nickname: String!
+  "Their page on acyka.cc."
+  url: Url!
+  "Other names they go by."
+  otherNames: [String!]!
+  avatar: Url
+  banner: Url
+  "The line under their name."
+  bio: String
+  "The longer text on their page."
+  about: String
+  "Acyka has checked that they are who they say they are."
+  verified: Boolean!
+  "The anime at the top of their page."
+  pinned: Anime
+  "Where else they are, in their order."
+  links: [ProfileLink!]!
+  joinedAt: DateTime
+  counts: UserCounts
+  stats: ListStats @needs(anyOf: ["people:read", "lists:read"])
+  "Their lists that the reader may see, in the order they keep them."
+  lists(first: Int = 30, after: String): ListPage! @needs(anyOf: ["people:read", "lists:read"])
+  followerCount: Int
+  followingCount: Int
+  "Who follows them, the newest first."
+  followers(first: Int = 30, after: String): UserPage @needs(anyOf: ["people:read", "social:read"])
+  "Whom they follow, the newest first."
+  following(first: Int = 30, after: String): UserPage @needs(anyOf: ["people:read", "social:read"])
+  "The signed-in person follows them. `null` when there is nobody signed in."
+  followedByViewer: Boolean
+  "They follow the signed-in person. `null` when there is nobody signed in."
+  followsViewer: Boolean
+}
+
+"How much somebody has on their lists."
+type UserCounts {
+  animes: Int!
+  "Episodes they have marked as watched."
+  episodes: Int!
+}
+
+"Somebody's lists in numbers."
+type ListStats {
+  planned: Int!
+  watching: Int!
+  rewatching: Int!
+  paused: Int!
+  done: Int!
+  dropped: Int!
+  "Episodes watched."
+  episodes: Int!
+  "Minutes watched."
+  minutes: Int!
+  "How many anime they scored."
+  rated: Int!
+  "The average of their scores. `null` when they gave none."
+  averageScore: Float
+}
+
+"Something somebody wrote: on their timeline, about an anime, or under another post."
+type Post {
+  id: ID!
+  author: User!
+  "What is between two `||` is a spoiler: show it when it is asked for."
+  text: String!
+  "The anime it is about."
+  anime: Anime
+  "The episode it is about."
+  episode: Int
+  createdAt: DateTime!
+  likes: Int!
+  "Votes up less votes down."
+  score: Int!
+  "The post it answers."
+  replyTo: ID
+  "How many answers it has."
+  replies: Int!
+  "The vote of the signed-in person: 1, -1, or 0."
+  viewerVote: Int! @needs(anyOf: ["social:read"])
+  "Pictures, video and sound sent with it."
+  attachments: [Attachment!]!
+}
+
+"A file sent with a post."
+type Attachment {
+  "`null` for a kind this schema has no word for."
+  kind: AttachmentKind
+  url: Url!
+  "The name it was sent under."
+  name: String
+  "Its size in bytes."
+  bytes: Int!
+  mime: String!
+  "In pixels. `null` for what is not a picture or a video."
+  width: Int
+  height: Int
+  "How long it plays, in milliseconds."
+  durationMs: Int
+}
+
+"An address somebody put on their page."
+type ProfileLink {
+  "Which site it is on: `github`, `telegram`, `site`."
+  service: String!
+  "Its address. Discord gives a page none, so there it is the name alone."
+  address: String!
+  "What they called it."
+  label: String
+}
+
+"A list of anime, with an owner and sometimes with members."
+type List {
+  id: ID!
+  "The last part of its address."
+  code: String!
+  "Its page on acyka.cc."
+  url: Url!
+  "`null` when nobody has named it: show it as its status."
+  name: String
+  "The status everything in it has. `null` for a list that is not about one."
+  status: WatchStatus
+  about: String!
+  "`#RRGGBB`."
+  color: String!
+  cover: Url
+  public: Boolean!
+  "Its place among the owner's lists."
+  position: Int!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  "How many anime are in it."
+  size: Int!
+  "The three newest posters."
+  posters: [Url!]!
+  owner: User!
+  "What the reader may do here."
+  rights: ListRights!
+  "How many people keep it saved."
+  saves: Int!
+  "The signed-in person keeps it saved."
+  savedByViewer: Boolean! @needs(anyOf: ["lists:read"])
+  "The eight genres most of it is, by the English names `genres` gives."
+  genres: [String!]!
+  "Its named parts, in order."
+  groups: [ListGroup!]!
+  items(
+    first: Int = 30
+    after: String
+    sort: ListSort = ARRANGED
+    "Only what has this in any of its names."
+    text: String
+  ): ListItemPage!
+  "What is said under it, the newest first."
+  comments(first: Int = 30, after: String): PostPage! @needs(anyOf: ["people:read", "social:read"])
+  commentCount: Int!
+}
+
+"What the reader may do to a list."
+type ListRights {
+  owner: Boolean!
+  member: Boolean!
+  add: Boolean!
+  remove: Boolean!
+  arrange: Boolean!
+  edit: Boolean!
+}
+
+"A named part of a list."
+type ListGroup {
+  id: ID!
+  name: String!
+  position: Int!
+}
+
+"An anime in a list."
+type ListItem {
+  anime: Anime!
+  note: String
+  addedBy: User
+  addedAt: DateTime!
+  "The part of the list it is in. `null` when it is in none."
+  groupId: ID
+  "Its place in that part."
+  position: Int!
+}
+
+"What somebody has about one anime: a status, an episode, a score."
+type Entry {
+  anime: Anime!
+  "`null` when it is under no status and only watched or scored."
+  status: WatchStatus
+  "The last episode watched. 0 before the first."
+  episode: Int!
+  "From 1 to 10. `null` until they score it."
+  score: Int
+  rewatching: Boolean!
+  updatedAt: DateTime!
+}
+
+"The person who signed in to your application."
+type Viewer {
+  user: User! @needs(anyOf: ["profile", "social:read"])
+  "Where to write to them. `null` when they have none."
+  email: String @needs(anyOf: ["email"])
+  "They have shown that the address is theirs."
+  emailVerified: Boolean @needs(anyOf: ["email"])
+  "Every list they own or are a member of."
+  lists: [List!]! @needs(anyOf: ["lists:read"])
+  "The anime they keep, the latest change first: everything, or one status."
+  animes(status: WatchStatus, first: Int = 30, after: String): EntryPage! @needs(anyOf: ["lists:read"])
+  "What they have about one anime. `null` when there is nothing."
+  anime(id: ID!): Entry @needs(anyOf: ["lists:read"])
+  "What they wrote, the newest first."
+  posts(first: Int = 30, after: String): PostPage! @needs(anyOf: ["social:read"])
+  "Other people's lists they keep saved, the latest saved first."
+  savedLists: [List!]! @needs(anyOf: ["lists:read"])
+  "What the people they follow wrote, the newest first."
+  feed(first: Int = 30, after: String): PostPage! @needs(anyOf: ["social:read"])
+}
+
+"A page of anime."
+type AnimePage {
+  nodes: [Anime!]!
+  "Give it as `after` to get the next page. `null` on the last one."
+  next: String
+}
+
+"A page of characters."
+type CharacterCreditPage {
+  nodes: [CharacterCredit!]!
+  "Give it as `after` to get the next page. `null` on the last one."
+  next: String
+}
+
+"A page of the people who made an anime."
+type StaffCreditPage {
+  nodes: [StaffCredit!]!
+  "Give it as `after` to get the next page. `null` on the last one."
+  next: String
+}
+
+"A page of anime somebody is in or worked on."
+type AppearancePage {
+  nodes: [Appearance!]!
+  "Give it as `after` to get the next page. `null` on the last one."
+  next: String
+}
+
+"A page of voiced characters."
+type VoicedRolePage {
+  nodes: [VoicedRole!]!
+  "Give it as `after` to get the next page. `null` on the last one."
+  next: String
+}
+
+"A page of people."
+type UserPage {
+  nodes: [User!]!
+  "Give it as `after` to get the next page. `null` on the last one."
+  next: String
+}
+
+"A page of lists."
+type ListPage {
+  nodes: [List!]!
+  "Give it as `after` to get the next page. `null` on the last one."
+  next: String
+}
+
+"A page of what is in a list."
+type ListItemPage {
+  nodes: [ListItem!]!
+  "Give it as `after` to get the next page. `null` on the last one."
+  next: String
+}
+
+"A page of what somebody keeps."
+type EntryPage {
+  nodes: [Entry!]!
+  "Give it as `after` to get the next page. `null` on the last one."
+  next: String
+}
+
+"A page of posts."
+type PostPage {
+  nodes: [Post!]!
+  "Give it as `after` to get the next page. `null` on the last one."
+  next: String
+}
+
+"Which anime. Every part narrows."
+input AnimeFilter {
+  "In any of its names."
+  text: String
+  "Any of these."
+  kinds: [AnimeKind!]
+  "Any of these."
+  statuses: [AiringStatus!]
+  "All of these, by the names `genres` gives."
+  genres: [String!]
+  "Any of these."
+  ageRatings: [AgeRating!]
+  minScore: Float
+  yearFrom: Int
+  yearTo: Int
+  hasPoster: Boolean
+  "Leave out Chinese animation."
+  hideDonghua: Boolean
+  "Leave out 3D animation."
+  hideCgi: Boolean
+}
+
+"A list to make."
+input NewList {
+  "Without one it is shown as its status."
+  name: String
+  "The status everything in it will have. Leave it out for a list of your own kind."
+  status: WatchStatus
+  "`#RRGGBB`. Without one it gets the colour of its status."
+  color: String
+}
+
+"What to change about a list. What is left out stays."
+input ListChange {
+  "An empty text takes the name off."
+  name: String
+  about: String
+  "`#RRGGBB`."
+  color: String
+  public: Boolean
+}
+
+"A post to write."
+input NewPost {
+  text: String!
+  "The anime it is about."
+  animeId: ID
+  "The episode it is about."
+  episode: Int
+  "The post it answers."
+  replyTo: ID
+}
+
+"The language of a name or a text. What is missing in it comes in another."
+enum Lang {
+  EN
+  RU
+  UK
+  UZ
+  JA
+}
+
+"What an anime is under on somebody's list."
+enum WatchStatus {
+  PLANNED
+  WATCHING
+  PAUSED
+  DONE
+  DROPPED
+}
+
+"The order of the catalogue."
+enum AnimeSort {
+  "The most watched first."
+  POPULAR
+  "The best scored first."
+  SCORE
+  "The newest first."
+  NEWEST
+  "What people are watching now."
+  TRENDING
+}
+
+"The order of a list."
+enum ListSort {
+  "The way its owner arranged it."
+  ARRANGED
+  "The latest added first."
+  NEWEST
+  "The first added first."
+  OLDEST
+  "The best scored first."
+  SCORE
+}
+
+"What kind of anime it is."
+enum AnimeKind {
+  TV
+  MOVIE
+  OVA
+  ONA
+  SPECIAL
+  TV_SPECIAL
+  MUSIC
+  OTHER
+}
+
+"Where an anime is in its run."
+enum AiringStatus {
+  ANNOUNCED
+  ONGOING
+  RELEASED
+}
+
+"Whom an anime is for."
+enum AgeRating {
+  "Everybody."
+  G
+  "Children, with a parent."
+  PG
+  "13 and older."
+  PG_13
+  "17 and older."
+  R
+  "17 and older, with nudity."
+  R_PLUS
+  "18 and older."
+  RX
+}
+
+"What kind of file it is."
+enum AttachmentKind {
+  IMAGE
+  VIDEO
+  AUDIO
+  FILE
+}

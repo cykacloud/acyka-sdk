@@ -1,0 +1,211 @@
+# anime, characters, the people behind them, and what airs this week
+
+# One anime, by its `id` or by its number on Shikimori. Give one of the two.
+query anime($id: ID, $shikimoriId: Int, $lang: Lang = EN) {
+  anime(id: $id, shikimoriId: $shikimoriId) {
+    ...Anime
+  }
+}
+
+# The catalogue, a page at a time. Every filter narrows; without any it is
+# everything, the most watched first.
+query catalog(
+  $text: String
+  $kinds: [AnimeKind!]
+  $statuses: [AiringStatus!]
+  $genres: [String!]
+  $ageRatings: [AgeRating!]
+  $minScore: Float
+  $yearFrom: Int
+  $yearTo: Int
+  $hasPoster: Boolean
+  $hideDonghua: Boolean
+  $hideCgi: Boolean
+  $sort: AnimeSort = POPULAR
+  $first: Int = 30
+  $after: String
+  $lang: Lang = EN
+) {
+  catalog(
+    filter: {
+      text: $text
+      kinds: $kinds
+      statuses: $statuses
+      genres: $genres
+      ageRatings: $ageRatings
+      minScore: $minScore
+      yearFrom: $yearFrom
+      yearTo: $yearTo
+      hasPoster: $hasPoster
+      hideDonghua: $hideDonghua
+      hideCgi: $hideCgi
+    }
+    sort: $sort
+    first: $first
+    after: $after
+  ) {
+    nodes {
+      ...AnimeCard
+    }
+    next
+  }
+}
+
+# How many anime `catalog` would go through with the same filters.
+query animeCount(
+  $text: String
+  $kinds: [AnimeKind!]
+  $statuses: [AiringStatus!]
+  $genres: [String!]
+  $ageRatings: [AgeRating!]
+  $minScore: Float
+  $yearFrom: Int
+  $yearTo: Int
+  $hasPoster: Boolean
+  $hideDonghua: Boolean
+  $hideCgi: Boolean
+) {
+  animeCount(
+    filter: {
+      text: $text
+      kinds: $kinds
+      statuses: $statuses
+      genres: $genres
+      ageRatings: $ageRatings
+      minScore: $minScore
+      yearFrom: $yearFrom
+      yearTo: $yearTo
+      hasPoster: $hasPoster
+      hideDonghua: $hideDonghua
+      hideCgi: $hideCgi
+    }
+  )
+}
+
+# Something to watch, picked at random. A new one every time.
+query randomAnime($lang: Lang = EN) {
+  randomAnime {
+    ...Anime
+  }
+}
+
+# Every genre the catalogue has, by the names `catalog` takes.
+query genres($lang: Lang = EN) {
+  genres(lang: $lang)
+}
+
+# The episodes of the coming week, in the order they air.
+query schedule($lang: Lang = EN) {
+  schedule {
+    ...Airing
+  }
+}
+
+# One text, looked for among anime, characters and people at once. People with an
+# account are `searchUsers`.
+query search($text: String!, $lang: Lang = EN) {
+  search(text: $text) {
+    ...SearchResult
+  }
+}
+
+# The characters of an anime, the main ones first, and who voiced them.
+query animeCharacters($id: ID!, $first: Int = 30, $after: String, $lang: Lang = EN) {
+  anime(id: $id) {
+    characters(first: $first, after: $after) {
+      nodes {
+        ...CharacterCredit
+      }
+      next
+    }
+  }
+}
+
+# Who made an anime, and what each of them did.
+query animeStaff($id: ID!, $first: Int = 30, $after: String, $lang: Lang = EN) {
+  anime(id: $id) {
+    staff(first: $first, after: $after) {
+      nodes {
+        ...StaffCredit
+      }
+      next
+    }
+  }
+}
+
+# The whole franchise by year, this anime included.
+query animeFranchise($id: ID!, $lang: Lang = EN) {
+  anime(id: $id) {
+    franchise {
+      ...FranchiseEntry
+    }
+  }
+}
+
+# Up to twelve anime like this one, the closest first.
+query similarAnime($id: ID!, $lang: Lang = EN) {
+  anime(id: $id) {
+    similar {
+      ...AnimeCard
+    }
+  }
+}
+
+# Frames from each episode. Episodes without any are left out.
+query episodeFrames($id: ID!) {
+  anime(id: $id) {
+    episodeFrames {
+      ...EpisodeFrames
+    }
+  }
+}
+
+# One character, and everybody who voiced them.
+query character($id: ID!, $lang: Lang = EN) {
+  character(id: $id) {
+    ...Character
+  }
+}
+
+# The anime a character is in, the most watched first.
+query characterAnime($id: ID!, $first: Int = 30, $after: String, $lang: Lang = EN) {
+  character(id: $id) {
+    animes(first: $first, after: $after) {
+      nodes {
+        ...Appearance
+      }
+      next
+    }
+  }
+}
+
+# Somebody who made an anime or voiced a character.
+query person($id: ID!, $lang: Lang = EN) {
+  person(id: $id) {
+    ...Person
+  }
+}
+
+# The anime somebody worked on, the most watched first, and as what.
+query personAnime($id: ID!, $first: Int = 30, $after: String, $lang: Lang = EN) {
+  person(id: $id) {
+    animes(first: $first, after: $after) {
+      nodes {
+        ...Appearance
+      }
+      next
+    }
+  }
+}
+
+# The characters somebody voiced, and in what.
+query personRoles($id: ID!, $first: Int = 30, $after: String, $lang: Lang = EN) {
+  person(id: $id) {
+    roles(first: $first, after: $after) {
+      nodes {
+        ...VoicedRole
+      }
+      next
+    }
+  }
+}

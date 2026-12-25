@@ -1,0 +1,88 @@
+# the person who signed in to your application
+
+# The person who signed in to your application.
+query viewer($lang: Lang = EN) {
+  viewer {
+    user {
+      ...User
+    }
+  }
+}
+
+# Where to write to them, and whether they have shown that the address is theirs.
+query viewerEmail {
+  viewer {
+    ...ViewerEmail
+  }
+}
+
+# Every list they own or are a member of, the private ones too.
+query viewerLists {
+  viewer {
+    lists {
+      ...AnimeListCard
+    }
+  }
+}
+
+# Other people's lists they keep saved, the latest saved first.
+query viewerSavedLists {
+  viewer {
+    savedLists {
+      ...AnimeListCard
+    }
+  }
+}
+
+# The anime they keep, the latest change first: everything, or one status.
+query viewerAnime($status: WatchStatus, $first: Int = 30, $after: String, $lang: Lang = EN) {
+  viewer {
+    animes(status: $status, first: $first, after: $after) {
+      nodes {
+        ...Entry
+      }
+      next
+    }
+  }
+}
+
+# What they have about one anime: a status, an episode, a score. Nothing when
+# there is none of it.
+query viewerEntry($animeId: ID!, $lang: Lang = EN) @maybe {
+  viewer {
+    anime(id: $animeId) {
+      ...Entry
+    }
+  }
+}
+
+# What they wrote, the newest first.
+query viewerPosts($first: Int = 30, $after: String, $lang: Lang = EN) {
+  viewer {
+    posts(first: $first, after: $after) {
+      nodes {
+        ...Post
+      }
+      next
+    }
+  }
+}
+
+# What the people they follow wrote, the newest first.
+query viewerFeed($first: Int = 30, $after: String, $lang: Lang = EN) {
+  viewer {
+    feed(first: $first, after: $after) {
+      nodes {
+        ...Post
+      }
+      next
+    }
+  }
+}
+
+# How they voted on a post: 1, -1, or 0.
+query viewerVote($postId: ID!) {
+  post(id: $postId) {
+    viewerVote
+  }
+}

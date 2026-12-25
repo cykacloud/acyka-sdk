@@ -1,0 +1,69 @@
+# posts, and who follows whom
+
+# What people wrote, the newest first: everybody, one person, or about one anime.
+# Give at most one of the two. Answers are in `replies`.
+query posts($author: String, $animeId: ID, $first: Int = 30, $after: String, $lang: Lang = EN) {
+  posts(author: $author, animeId: $animeId, first: $first, after: $after) {
+    nodes {
+      ...Post
+    }
+    next
+  }
+}
+
+# One post. One that is gone, or that you may not see, is like one that never was.
+query post($id: ID!, $lang: Lang = EN) {
+  post(id: $id) {
+    ...Post
+  }
+}
+
+# The answers under a post, the newest first.
+query replies($postId: ID!, $first: Int = 30, $after: String, $lang: Lang = EN) {
+  replies(postId: $postId, first: $first, after: $after) {
+    nodes {
+      ...Post
+    }
+    next
+  }
+}
+
+# Posts that have this text in them, the newest first.
+query searchPosts($text: String!, $first: Int = 3, $lang: Lang = EN) {
+  search(text: $text) {
+    posts(first: $first) {
+      ...Post
+    }
+  }
+}
+
+# Write a post: on the person's timeline, about an anime, or under another post.
+mutation createPost($text: String!, $animeId: ID, $episode: Int, $replyTo: ID, $lang: Lang = EN) {
+  createPost(input: { text: $text, animeId: $animeId, episode: $episode, replyTo: $replyTo }) {
+    ...Post
+  }
+}
+
+# Delete a post of the person's own. Answers with its `id`.
+mutation deletePost($id: ID!) {
+  deletePost(id: $id)
+}
+
+# Vote on a post: 1 is up, -1 is down, 0 takes the vote back. Answers with the vote.
+mutation vote($postId: ID!, $value: Int!) {
+  vote(postId: $postId, value: $value)
+}
+
+# Follow somebody. Following them already is not an error.
+mutation follow($userId: ID!) {
+  follow(userId: $userId) {
+    ...UserCard
+  }
+}
+
+# Stop following somebody. Not following them is not an error.
+mutation unfollow($userId: ID!) {
+  unfollow(userId: $userId) {
+    ...UserCard
+  }
+}

@@ -1,0 +1,9 @@
+{
+	"extends": "../packages/typescript/tsconfig.json",
+	"compilerOptions": {
+		"moduleDetection": "force",
+		"types": ["bun"],
+		"paths": { "@acyka/api": ["../packages/typescript/src/index.ts"] }
+	},
+	"include": ["*.ts"]
+}

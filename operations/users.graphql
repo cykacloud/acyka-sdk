@@ -1,0 +1,62 @@
+# other people's profiles and lists, as far as they show them
+
+# Somebody's profile, by any name they go by.
+query user($nickname: String!, $lang: Lang = EN) {
+  user(nickname: $nickname) {
+    ...User
+  }
+}
+
+# People with an account whose name has this text in it.
+query searchUsers($text: String!, $first: Int = 4) {
+  search(text: $text) {
+    users(first: $first) {
+      ...UserCard
+    }
+  }
+}
+
+# Somebody's lists in numbers. Nothing when they keep them to themselves.
+query userStats($nickname: String!) @maybe {
+  user(nickname: $nickname) {
+    stats {
+      ...ListStats
+    }
+  }
+}
+
+# Somebody's lists that you may see, in the order they keep them.
+query userLists($nickname: String!, $first: Int = 30, $after: String) {
+  user(nickname: $nickname) {
+    lists(first: $first, after: $after) {
+      nodes {
+        ...AnimeListCard
+      }
+      next
+    }
+  }
+}
+
+# Who follows somebody, the newest first. Refused when they hide it.
+query userFollowers($nickname: String!, $first: Int = 30, $after: String) {
+  user(nickname: $nickname) {
+    followers(first: $first, after: $after) {
+      nodes {
+        ...UserCard
+      }
+      next
+    }
+  }
+}
+
+# Whom somebody follows, the newest first. Refused when they hide it.
+query userFollowing($nickname: String!, $first: Int = 30, $after: String) {
+  user(nickname: $nickname) {
+    following(first: $first, after: $after) {
+      nodes {
+        ...UserCard
+      }
+      next
+    }
+  }
+}

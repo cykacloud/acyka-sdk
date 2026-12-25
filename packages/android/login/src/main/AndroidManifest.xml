@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- what this library has to see: the Acyka app, and which browser is the default -->
+    <queries>
+        <package android:name="cc.acyka.app" />
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+    </queries>
+
+    <application>
+        <!--
+          `acykaLoginHost` is the App URL of your application without `https://`,
+          from console.acyka.dev. It is said once, in `manifestPlaceholders`, and
+          both the address asked with and the one listened on come from it.
+        -->
+        <meta-data android:name="cc.acyka.login.host" android:value="${acykaLoginHost}" />
+
+        <!-- `singleTask`, so the answer from the browser finds the sign-in that is
+             waiting for it and takes the browser's tab off the top of it. -->
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <activity
+            android:name=".CallbackActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="${acykaLoginHost}"
+                    android:path="/callback"
+                    android:scheme="https" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

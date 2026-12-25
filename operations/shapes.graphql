@@ -1,0 +1,346 @@
+# The shapes the libraries answer with.
+#
+# A fragment here is a type in all six languages, under its own name. An object
+# is always asked for through one of these and never field by field, so one
+# method cannot answer with a shape the next one has under another name. A name
+# is the schema's own; one ending in `Card` is the part of it a list shows. The
+# schema's `List` is `AnimeList` here: every one of the six already has a `List`.
+#
+# A field that needs a permission of its own (`@needs` in schema.graphql) is not
+# put in a shape: it would make every method using it need that permission. It
+# gets a method instead, like `userStats`.
+
+# --------------------------------- catalogue ---------------------------------
+
+# An anime as a list shows it.
+fragment AnimeCard on Anime {
+  id
+  shikimoriId
+  url
+  name(lang: $lang)
+  originalName(lang: $lang)
+  poster
+  kind
+  status
+  year
+  episodes
+  adult
+  score {
+    ...Score
+  }
+}
+
+# Everything about one anime that is not a list of its own.
+fragment Anime on Anime {
+  ...AnimeCard
+  names {
+    ...AnimeNames
+  }
+  description(lang: $lang)
+  airedFrom
+  airedTo
+  episodeMinutes
+  ageRating
+  genres(lang: $lang)
+  studios
+  screenshots
+}
+
+fragment Score on Score {
+  value
+  acyka
+  votes
+  outside
+}
+
+fragment AnimeNames on AnimeNames {
+  english
+  romaji
+  native
+  russian
+  synonyms
+}
+
+fragment FranchiseEntry on FranchiseEntry {
+  current
+  anime {
+    ...AnimeCard
+  }
+}
+
+fragment EpisodeFrames on EpisodeFrames {
+  episode
+  frames
+}
+
+fragment Airing on Airing {
+  episode
+  date
+  at
+  aired
+  available
+  anime {
+    ...AnimeCard
+  }
+}
+
+# A character as a list shows them.
+fragment CharacterCard on Character {
+  id
+  shikimoriId
+  url
+  name(lang: $lang)
+  originalName(lang: $lang)
+  poster
+}
+
+fragment Character on Character {
+  ...CharacterCard
+  animeCount
+  voices {
+    ...Voice
+  }
+}
+
+# Somebody as a list shows them.
+fragment PersonCard on Person {
+  id
+  shikimoriId
+  url
+  name(lang: $lang)
+  originalName(lang: $lang)
+  poster
+}
+
+fragment Person on Person {
+  ...PersonCard
+  nativeName
+  website
+  voiceActor
+  mangaka
+  producer
+  animeCount
+  roleCount
+}
+
+fragment Voice on Voice {
+  language
+  person {
+    ...PersonCard
+  }
+}
+
+fragment CharacterCredit on CharacterCredit {
+  main
+  roles
+  character {
+    ...CharacterCard
+  }
+  voices {
+    ...Voice
+  }
+}
+
+fragment StaffCredit on StaffCredit {
+  roles
+  person {
+    ...PersonCard
+  }
+}
+
+fragment Appearance on Appearance {
+  roles
+  anime {
+    ...AnimeCard
+  }
+}
+
+fragment VoicedRole on VoicedRole {
+  character {
+    ...CharacterCard
+  }
+  anime {
+    ...AnimeCard
+  }
+}
+
+fragment SearchResult on SearchResult {
+  text
+  animes {
+    ...AnimeCard
+  }
+  characters {
+    ...CharacterCard
+  }
+  people {
+    ...PersonCard
+  }
+}
+
+# ----------------------------------- people -----------------------------------
+
+# Somebody with an account, as a list shows them.
+fragment UserCard on User {
+  id
+  nickname
+  url
+  avatar
+  verified
+}
+
+fragment User on User {
+  ...UserCard
+  otherNames
+  banner
+  bio
+  about
+  joinedAt
+  followerCount
+  followingCount
+  followedByViewer
+  followsViewer
+  counts {
+    ...UserCounts
+  }
+  pinned {
+    ...AnimeCard
+  }
+  links {
+    ...ProfileLink
+  }
+}
+
+# An address somebody put on their page.
+fragment ProfileLink on ProfileLink {
+  service
+  address
+  label
+}
+
+fragment UserCounts on UserCounts {
+  animes
+  episodes
+}
+
+fragment ListStats on ListStats {
+  planned
+  watching
+  rewatching
+  paused
+  done
+  dropped
+  episodes
+  minutes
+  rated
+  averageScore
+}
+
+# The address of the person who signed in.
+fragment ViewerEmail on Viewer {
+  email
+  emailVerified
+}
+
+# ----------------------------------- lists ------------------------------------
+
+# A list as a page of lists shows it.
+fragment AnimeListCard on List {
+  id
+  code
+  url
+  name
+  status
+  color
+  cover
+  posters
+  public
+  size
+}
+
+fragment AnimeList on List {
+  ...AnimeListCard
+  about
+  createdAt
+  updatedAt
+  saves
+  genres
+  commentCount
+  owner {
+    ...UserCard
+  }
+  rights {
+    ...ListRights
+  }
+  groups {
+    ...ListGroup
+  }
+}
+
+fragment ListRights on ListRights {
+  owner
+  member
+  add
+  remove
+  arrange
+  edit
+}
+
+fragment ListGroup on ListGroup {
+  id
+  name
+  position
+}
+
+fragment ListItem on ListItem {
+  position
+  groupId
+  note
+  addedAt
+  anime {
+    ...AnimeCard
+  }
+}
+
+fragment Entry on Entry {
+  status
+  episode
+  score
+  rewatching
+  updatedAt
+  anime {
+    ...AnimeCard
+  }
+}
+
+# ----------------------------------- social -----------------------------------
+
+fragment Post on Post {
+  id
+  text
+  episode
+  createdAt
+  likes
+  score
+  replyTo
+  replies
+  author {
+    ...UserCard
+  }
+  anime {
+    ...AnimeCard
+  }
+  attachments {
+    ...Attachment
+  }
+}
+
+fragment Attachment on Attachment {
+  kind
+  url
+  name
+  bytes
+  mime
+  width
+  height
+  durationMs
+}

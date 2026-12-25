@@ -1,0 +1,5315 @@
+{
+	"url": "https://public-api.acyka.dev/graphql",
+	"tags": [
+		{
+			"name": "catalog",
+			"doc": "anime, characters, the people behind them, and what airs this week"
+		},
+		{
+			"name": "viewer",
+			"doc": "the person who signed in to your application"
+		},
+		{
+			"name": "lists",
+			"doc": "lists, and what somebody watches, has watched and thinks of it"
+		},
+		{
+			"name": "users",
+			"doc": "other people's profiles and lists, as far as they show them"
+		},
+		{
+			"name": "social",
+			"doc": "posts, and who follows whom"
+		}
+	],
+	"events": [
+		{
+			"type": "episode.aired",
+			"needs": "catalog:read",
+			"doc": "An episode has aired and can be watched on Acyka. It is about the catalogue, so every application hears it.",
+			"model": "EpisodeAired"
+		},
+		{
+			"type": "list.item_added",
+			"needs": "lists:read",
+			"doc": "Somebody put an anime in a list of theirs.",
+			"model": "ListItemAdded"
+		},
+		{
+			"type": "list.item_removed",
+			"needs": "lists:read",
+			"doc": "Somebody took an anime out of a list of theirs.",
+			"model": "ListItemRemoved"
+		},
+		{
+			"type": "anime.rated",
+			"needs": "lists:read",
+			"doc": "Somebody scored an anime, or took the score back.",
+			"model": "AnimeRated"
+		},
+		{
+			"type": "post.created",
+			"needs": "social:read",
+			"doc": "Somebody wrote a post.",
+			"model": "PostCreated"
+		},
+		{
+			"type": "follow.added",
+			"needs": "social:read",
+			"doc": "Somebody started following somebody.",
+			"model": "FollowAdded"
+		},
+		{
+			"type": "follow.removed",
+			"needs": "social:read",
+			"doc": "Somebody stopped following somebody.",
+			"model": "FollowRemoved"
+		}
+	],
+	"models": [
+		{
+			"name": "Airing",
+			"doc": "An episode on the schedule.",
+			"fields": [
+				{
+					"name": "episode",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false
+				},
+				{
+					"name": "date",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "The day it airs, in UTC."
+				},
+				{
+					"name": "at",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true,
+					"doc": "The moment it airs. `null` when only the day is known."
+				},
+				{
+					"name": "aired",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": false,
+					"doc": "It has aired already."
+				},
+				{
+					"name": "available",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": false,
+					"doc": "It can be watched on Acyka already."
+				},
+				{
+					"name": "anime",
+					"ty": {
+						"k": "ref",
+						"name": "AnimeCard"
+					},
+					"optional": true
+				}
+			]
+		},
+		{
+			"name": "Anime",
+			"doc": "Everything about one anime that is not a list of its own.",
+			"fields": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "shikimoriId",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "Its number on Shikimori, and in its address on acyka.cc."
+				},
+				{
+					"name": "url",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "Its page on acyka.cc."
+				},
+				{
+					"name": "name",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "The name to show, in the language you ask for."
+				},
+				{
+					"name": "originalName",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true,
+					"doc": "The other name, to show under the first. Never the same text twice."
+				},
+				{
+					"name": "poster",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "kind",
+					"ty": {
+						"k": "ref",
+						"name": "AnimeKind"
+					},
+					"optional": false
+				},
+				{
+					"name": "status",
+					"ty": {
+						"k": "ref",
+						"name": "AiringStatus"
+					},
+					"optional": true
+				},
+				{
+					"name": "year",
+					"ty": {
+						"k": "int"
+					},
+					"optional": true,
+					"doc": "The year it began."
+				},
+				{
+					"name": "episodes",
+					"ty": {
+						"k": "int"
+					},
+					"optional": true,
+					"doc": "How many episodes it has. `null` when nobody knows yet."
+				},
+				{
+					"name": "adult",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": false,
+					"doc": "It is for adults only. People who have not switched 18+ on never get these."
+				},
+				{
+					"name": "score",
+					"ty": {
+						"k": "ref",
+						"name": "Score"
+					},
+					"optional": false
+				},
+				{
+					"name": "names",
+					"ty": {
+						"k": "ref",
+						"name": "AnimeNames"
+					},
+					"optional": false,
+					"doc": "Every name it has."
+				},
+				{
+					"name": "description",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "airedFrom",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "airedTo",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "episodeMinutes",
+					"ty": {
+						"k": "int"
+					},
+					"optional": true,
+					"doc": "How long one episode is, in minutes."
+				},
+				{
+					"name": "ageRating",
+					"ty": {
+						"k": "ref",
+						"name": "AgeRating"
+					},
+					"optional": true
+				},
+				{
+					"name": "genres",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "string"
+						}
+					},
+					"optional": false
+				},
+				{
+					"name": "studios",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "string"
+						}
+					},
+					"optional": false
+				},
+				{
+					"name": "screenshots",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "string"
+						}
+					},
+					"optional": false
+				}
+			]
+		},
+		{
+			"name": "AnimeCard",
+			"doc": "An anime as a list shows it.",
+			"fields": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "shikimoriId",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "Its number on Shikimori, and in its address on acyka.cc."
+				},
+				{
+					"name": "url",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "Its page on acyka.cc."
+				},
+				{
+					"name": "name",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "The name to show, in the language you ask for."
+				},
+				{
+					"name": "originalName",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true,
+					"doc": "The other name, to show under the first. Never the same text twice."
+				},
+				{
+					"name": "poster",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "kind",
+					"ty": {
+						"k": "ref",
+						"name": "AnimeKind"
+					},
+					"optional": false
+				},
+				{
+					"name": "status",
+					"ty": {
+						"k": "ref",
+						"name": "AiringStatus"
+					},
+					"optional": true
+				},
+				{
+					"name": "year",
+					"ty": {
+						"k": "int"
+					},
+					"optional": true,
+					"doc": "The year it began."
+				},
+				{
+					"name": "episodes",
+					"ty": {
+						"k": "int"
+					},
+					"optional": true,
+					"doc": "How many episodes it has. `null` when nobody knows yet."
+				},
+				{
+					"name": "adult",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": false,
+					"doc": "It is for adults only. People who have not switched 18+ on never get these."
+				},
+				{
+					"name": "score",
+					"ty": {
+						"k": "ref",
+						"name": "Score"
+					},
+					"optional": false
+				}
+			]
+		},
+		{
+			"name": "AnimeList",
+			"doc": "A list of anime, with an owner and sometimes with members.",
+			"fields": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "code",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "The last part of its address."
+				},
+				{
+					"name": "url",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "Its page on acyka.cc."
+				},
+				{
+					"name": "name",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true,
+					"doc": "`null` when nobody has named it: show it as its status."
+				},
+				{
+					"name": "status",
+					"ty": {
+						"k": "ref",
+						"name": "WatchStatus"
+					},
+					"optional": true,
+					"doc": "The status everything in it has. `null` for a list that is not about one."
+				},
+				{
+					"name": "color",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "`#RRGGBB`."
+				},
+				{
+					"name": "cover",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "posters",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "string"
+						}
+					},
+					"optional": false,
+					"doc": "The three newest posters."
+				},
+				{
+					"name": "public",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": false
+				},
+				{
+					"name": "size",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "How many anime are in it."
+				},
+				{
+					"name": "about",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "createdAt",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "updatedAt",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "saves",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "How many people keep it saved."
+				},
+				{
+					"name": "genres",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "string"
+						}
+					},
+					"optional": false,
+					"doc": "The eight genres most of it is, by the English names `genres` gives."
+				},
+				{
+					"name": "commentCount",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false
+				},
+				{
+					"name": "owner",
+					"ty": {
+						"k": "ref",
+						"name": "UserCard"
+					},
+					"optional": false
+				},
+				{
+					"name": "rights",
+					"ty": {
+						"k": "ref",
+						"name": "ListRights"
+					},
+					"optional": false,
+					"doc": "What the reader may do here."
+				},
+				{
+					"name": "groups",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "ref",
+							"name": "ListGroup"
+						}
+					},
+					"optional": false,
+					"doc": "Its named parts, in order."
+				}
+			]
+		},
+		{
+			"name": "AnimeListCard",
+			"doc": "A list as a page of lists shows it.",
+			"fields": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "code",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "The last part of its address."
+				},
+				{
+					"name": "url",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "Its page on acyka.cc."
+				},
+				{
+					"name": "name",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true,
+					"doc": "`null` when nobody has named it: show it as its status."
+				},
+				{
+					"name": "status",
+					"ty": {
+						"k": "ref",
+						"name": "WatchStatus"
+					},
+					"optional": true,
+					"doc": "The status everything in it has. `null` for a list that is not about one."
+				},
+				{
+					"name": "color",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "`#RRGGBB`."
+				},
+				{
+					"name": "cover",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "posters",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "string"
+						}
+					},
+					"optional": false,
+					"doc": "The three newest posters."
+				},
+				{
+					"name": "public",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": false
+				},
+				{
+					"name": "size",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "How many anime are in it."
+				}
+			]
+		},
+		{
+			"name": "AnimeNames",
+			"doc": "Every name an anime has.",
+			"fields": [
+				{
+					"name": "english",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "romaji",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "native",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "russian",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "synonyms",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "string"
+						}
+					},
+					"optional": false
+				}
+			]
+		},
+		{
+			"name": "AnimeRated",
+			"doc": "Somebody scored an anime, or took the score back. The `data` of `anime.rated`.",
+			"fields": [
+				{
+					"name": "userId",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "The person's `id`, not their nickname."
+				},
+				{
+					"name": "animeId",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "The anime's `id`, as an answer gave it."
+				},
+				{
+					"name": "shikimoriId",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "Its number on Shikimori."
+				},
+				{
+					"name": "score",
+					"ty": {
+						"k": "int"
+					},
+					"optional": true,
+					"doc": "From 1 to 10. `null` when it was taken back."
+				}
+			]
+		},
+		{
+			"name": "Appearance",
+			"doc": "An anime somebody is in or worked on.",
+			"fields": [
+				{
+					"name": "roles",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "string"
+						}
+					},
+					"optional": false,
+					"doc": "What they were there: Main, Supporting, Director."
+				},
+				{
+					"name": "anime",
+					"ty": {
+						"k": "ref",
+						"name": "AnimeCard"
+					},
+					"optional": false
+				}
+			]
+		},
+		{
+			"name": "Attachment",
+			"doc": "A file sent with a post.",
+			"fields": [
+				{
+					"name": "kind",
+					"ty": {
+						"k": "ref",
+						"name": "AttachmentKind"
+					},
+					"optional": true,
+					"doc": "`null` for a kind this schema has no word for."
+				},
+				{
+					"name": "url",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "name",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true,
+					"doc": "The name it was sent under."
+				},
+				{
+					"name": "bytes",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "Its size in bytes."
+				},
+				{
+					"name": "mime",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "width",
+					"ty": {
+						"k": "int"
+					},
+					"optional": true,
+					"doc": "In pixels. `null` for what is not a picture or a video."
+				},
+				{
+					"name": "height",
+					"ty": {
+						"k": "int"
+					},
+					"optional": true
+				},
+				{
+					"name": "durationMs",
+					"ty": {
+						"k": "int"
+					},
+					"optional": true,
+					"doc": "How long it plays, in milliseconds."
+				}
+			]
+		},
+		{
+			"name": "Character",
+			"doc": "Somebody in an anime.",
+			"fields": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "shikimoriId",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false
+				},
+				{
+					"name": "url",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "Their page on acyka.cc."
+				},
+				{
+					"name": "name",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "originalName",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "poster",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "animeCount",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "How many anime they are in."
+				},
+				{
+					"name": "voices",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "ref",
+							"name": "Voice"
+						}
+					},
+					"optional": false,
+					"doc": "Everybody who voiced them, the Japanese voice first."
+				}
+			]
+		},
+		{
+			"name": "CharacterCard",
+			"doc": "A character as a list shows them.",
+			"fields": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "shikimoriId",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false
+				},
+				{
+					"name": "url",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "Their page on acyka.cc."
+				},
+				{
+					"name": "name",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "originalName",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "poster",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				}
+			]
+		},
+		{
+			"name": "CharacterCredit",
+			"doc": "A character in one anime.",
+			"fields": [
+				{
+					"name": "main",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": false,
+					"doc": "One of the main characters."
+				},
+				{
+					"name": "roles",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "string"
+						}
+					},
+					"optional": false
+				},
+				{
+					"name": "character",
+					"ty": {
+						"k": "ref",
+						"name": "CharacterCard"
+					},
+					"optional": false
+				},
+				{
+					"name": "voices",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "ref",
+							"name": "Voice"
+						}
+					},
+					"optional": false,
+					"doc": "Who voiced them in this anime, the Japanese voice first."
+				}
+			]
+		},
+		{
+			"name": "Entry",
+			"doc": "What somebody has about one anime: a status, an episode, a score.",
+			"fields": [
+				{
+					"name": "status",
+					"ty": {
+						"k": "ref",
+						"name": "WatchStatus"
+					},
+					"optional": true,
+					"doc": "`null` when it is under no status and only watched or scored."
+				},
+				{
+					"name": "episode",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "The last episode watched. 0 before the first."
+				},
+				{
+					"name": "score",
+					"ty": {
+						"k": "int"
+					},
+					"optional": true,
+					"doc": "From 1 to 10. `null` until they score it."
+				},
+				{
+					"name": "rewatching",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": false
+				},
+				{
+					"name": "updatedAt",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "anime",
+					"ty": {
+						"k": "ref",
+						"name": "AnimeCard"
+					},
+					"optional": false
+				}
+			]
+		},
+		{
+			"name": "EpisodeAired",
+			"doc": "An episode has aired and can be watched on Acyka. It is about the catalogue, so every application hears it. The `data` of `episode.aired`.",
+			"fields": [
+				{
+					"name": "animeId",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "The anime's `id`, as an answer gave it."
+				},
+				{
+					"name": "shikimoriId",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "Its number on Shikimori."
+				},
+				{
+					"name": "episode",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "The last episode watched."
+				}
+			]
+		},
+		{
+			"name": "EpisodeFrames",
+			"doc": "Frames from one episode.",
+			"fields": [
+				{
+					"name": "episode",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false
+				},
+				{
+					"name": "frames",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "string"
+						}
+					},
+					"optional": false
+				}
+			]
+		},
+		{
+			"name": "FollowAdded",
+			"doc": "Somebody started following somebody. The `data` of `follow.added`.",
+			"fields": [
+				{
+					"name": "userId",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "Who follows."
+				},
+				{
+					"name": "followedId",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "Whom they follow."
+				}
+			]
+		},
+		{
+			"name": "FollowRemoved",
+			"doc": "Somebody stopped following somebody. The `data` of `follow.removed`.",
+			"fields": [
+				{
+					"name": "userId",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "Who followed."
+				},
+				{
+					"name": "followedId",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "Whom they followed."
+				}
+			]
+		},
+		{
+			"name": "FranchiseEntry",
+			"doc": "One anime of a franchise.",
+			"fields": [
+				{
+					"name": "current",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": false,
+					"doc": "The one you asked about."
+				},
+				{
+					"name": "anime",
+					"ty": {
+						"k": "ref",
+						"name": "AnimeCard"
+					},
+					"optional": false
+				}
+			]
+		},
+		{
+			"name": "ListGroup",
+			"doc": "A named part of a list.",
+			"fields": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "name",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "position",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false
+				}
+			]
+		},
+		{
+			"name": "ListItem",
+			"doc": "An anime in a list.",
+			"fields": [
+				{
+					"name": "position",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "Its place in that part."
+				},
+				{
+					"name": "groupId",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true,
+					"doc": "The part of the list it is in. `null` when it is in none."
+				},
+				{
+					"name": "note",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "addedAt",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "anime",
+					"ty": {
+						"k": "ref",
+						"name": "AnimeCard"
+					},
+					"optional": false
+				}
+			]
+		},
+		{
+			"name": "ListItemAdded",
+			"doc": "Somebody put an anime in a list of theirs. The `data` of `list.item_added`.",
+			"fields": [
+				{
+					"name": "userId",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "Whose list it is."
+				},
+				{
+					"name": "listCode",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "The `code` of the list."
+				},
+				{
+					"name": "status",
+					"ty": {
+						"k": "ref",
+						"name": "WatchStatus"
+					},
+					"optional": true,
+					"doc": "The status the list is for. `null` for a list that is not about one."
+				},
+				{
+					"name": "animeId",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "The anime's `id`, as an answer gave it."
+				},
+				{
+					"name": "shikimoriId",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "Its number on Shikimori."
+				}
+			]
+		},
+		{
+			"name": "ListItemRemoved",
+			"doc": "Somebody took an anime out of a list of theirs. The `data` of `list.item_removed`.",
+			"fields": [
+				{
+					"name": "userId",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "Whose list it is."
+				},
+				{
+					"name": "listCode",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "The `code` of the list."
+				},
+				{
+					"name": "status",
+					"ty": {
+						"k": "ref",
+						"name": "WatchStatus"
+					},
+					"optional": true,
+					"doc": "The status the list is for. `null` for a list that is not about one."
+				},
+				{
+					"name": "animeId",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "The anime's `id`, as an answer gave it."
+				},
+				{
+					"name": "shikimoriId",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "Its number on Shikimori."
+				}
+			]
+		},
+		{
+			"name": "ListRights",
+			"doc": "What the reader may do to a list.",
+			"fields": [
+				{
+					"name": "owner",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": false
+				},
+				{
+					"name": "member",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": false
+				},
+				{
+					"name": "add",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": false
+				},
+				{
+					"name": "remove",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": false
+				},
+				{
+					"name": "arrange",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": false
+				},
+				{
+					"name": "edit",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": false
+				}
+			]
+		},
+		{
+			"name": "ListStats",
+			"doc": "Somebody's lists in numbers.",
+			"fields": [
+				{
+					"name": "planned",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false
+				},
+				{
+					"name": "watching",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false
+				},
+				{
+					"name": "rewatching",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false
+				},
+				{
+					"name": "paused",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false
+				},
+				{
+					"name": "done",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false
+				},
+				{
+					"name": "dropped",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false
+				},
+				{
+					"name": "episodes",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "Episodes watched."
+				},
+				{
+					"name": "minutes",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "Minutes watched."
+				},
+				{
+					"name": "rated",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "How many anime they scored."
+				},
+				{
+					"name": "averageScore",
+					"ty": {
+						"k": "float"
+					},
+					"optional": true,
+					"doc": "The average of their scores. `null` when they gave none."
+				}
+			]
+		},
+		{
+			"name": "Person",
+			"doc": "Somebody who made an anime or voiced a character.",
+			"fields": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "shikimoriId",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false
+				},
+				{
+					"name": "url",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "Their page on acyka.cc."
+				},
+				{
+					"name": "name",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "originalName",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "poster",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "nativeName",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true,
+					"doc": "Their name in Japanese script."
+				},
+				{
+					"name": "website",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "voiceActor",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": false
+				},
+				{
+					"name": "mangaka",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": false
+				},
+				{
+					"name": "producer",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": false
+				},
+				{
+					"name": "animeCount",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "How many anime they worked on."
+				},
+				{
+					"name": "roleCount",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "How many characters they voiced."
+				}
+			]
+		},
+		{
+			"name": "PersonCard",
+			"doc": "Somebody as a list shows them.",
+			"fields": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "shikimoriId",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false
+				},
+				{
+					"name": "url",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "Their page on acyka.cc."
+				},
+				{
+					"name": "name",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "originalName",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "poster",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				}
+			]
+		},
+		{
+			"name": "Post",
+			"doc": "Something somebody wrote: on their timeline, about an anime, or under another post.",
+			"fields": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "text",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "What is between two `||` is a spoiler: show it when it is asked for."
+				},
+				{
+					"name": "episode",
+					"ty": {
+						"k": "int"
+					},
+					"optional": true,
+					"doc": "The episode it is about."
+				},
+				{
+					"name": "createdAt",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "likes",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false
+				},
+				{
+					"name": "score",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "Votes up less votes down."
+				},
+				{
+					"name": "replyTo",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true,
+					"doc": "The post it answers."
+				},
+				{
+					"name": "replies",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "How many answers it has."
+				},
+				{
+					"name": "author",
+					"ty": {
+						"k": "ref",
+						"name": "UserCard"
+					},
+					"optional": false
+				},
+				{
+					"name": "anime",
+					"ty": {
+						"k": "ref",
+						"name": "AnimeCard"
+					},
+					"optional": true,
+					"doc": "The anime it is about."
+				},
+				{
+					"name": "attachments",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "ref",
+							"name": "Attachment"
+						}
+					},
+					"optional": false,
+					"doc": "Pictures, video and sound sent with it."
+				}
+			]
+		},
+		{
+			"name": "PostCreated",
+			"doc": "Somebody wrote a post. The `data` of `post.created`.",
+			"fields": [
+				{
+					"name": "userId",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "The person's `id`, not their nickname."
+				},
+				{
+					"name": "postId",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "The post's `id`."
+				},
+				{
+					"name": "text",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "What to look for."
+				},
+				{
+					"name": "animeId",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true,
+					"doc": "The anime it is about."
+				},
+				{
+					"name": "episode",
+					"ty": {
+						"k": "int"
+					},
+					"optional": true,
+					"doc": "The episode it is about."
+				},
+				{
+					"name": "replyTo",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true,
+					"doc": "The post it answers."
+				}
+			]
+		},
+		{
+			"name": "ProfileLink",
+			"doc": "An address somebody put on their page.",
+			"fields": [
+				{
+					"name": "service",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "Which site it is on: `github`, `telegram`, `site`."
+				},
+				{
+					"name": "address",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "Its address. Discord gives a page none, so there it is the name alone."
+				},
+				{
+					"name": "label",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true,
+					"doc": "What they called it."
+				}
+			]
+		},
+		{
+			"name": "Score",
+			"doc": "What people think of an anime, out of ten.",
+			"fields": [
+				{
+					"name": "value",
+					"ty": {
+						"k": "float"
+					},
+					"optional": true,
+					"doc": "The one number to show. `null` until there is something to count."
+				},
+				{
+					"name": "acyka",
+					"ty": {
+						"k": "float"
+					},
+					"optional": true,
+					"doc": "The average of the scores given on Acyka."
+				},
+				{
+					"name": "votes",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "How many scores were given on Acyka."
+				},
+				{
+					"name": "outside",
+					"ty": {
+						"k": "float"
+					},
+					"optional": true,
+					"doc": "The score it has outside Acyka."
+				}
+			]
+		},
+		{
+			"name": "SearchResult",
+			"doc": "What one text found.",
+			"fields": [
+				{
+					"name": "text",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "animes",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "ref",
+							"name": "AnimeCard"
+						}
+					},
+					"optional": false,
+					"doc": "The most watched first."
+				},
+				{
+					"name": "characters",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "ref",
+							"name": "CharacterCard"
+						}
+					},
+					"optional": false
+				},
+				{
+					"name": "people",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "ref",
+							"name": "PersonCard"
+						}
+					},
+					"optional": false
+				}
+			]
+		},
+		{
+			"name": "StaffCredit",
+			"doc": "Somebody's work on one anime.",
+			"fields": [
+				{
+					"name": "roles",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "string"
+						}
+					},
+					"optional": false,
+					"doc": "What they did: Director, Original Creator, Music."
+				},
+				{
+					"name": "person",
+					"ty": {
+						"k": "ref",
+						"name": "PersonCard"
+					},
+					"optional": false
+				}
+			]
+		},
+		{
+			"name": "User",
+			"doc": "Somebody's profile. What they keep to themselves is `null`.",
+			"fields": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "nickname",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "url",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "Their page on acyka.cc."
+				},
+				{
+					"name": "avatar",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "verified",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": false,
+					"doc": "Acyka has checked that they are who they say they are."
+				},
+				{
+					"name": "otherNames",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "string"
+						}
+					},
+					"optional": false,
+					"doc": "Other names they go by."
+				},
+				{
+					"name": "banner",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "bio",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true,
+					"doc": "The line under their name."
+				},
+				{
+					"name": "about",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true,
+					"doc": "The longer text on their page."
+				},
+				{
+					"name": "joinedAt",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "followerCount",
+					"ty": {
+						"k": "int"
+					},
+					"optional": true
+				},
+				{
+					"name": "followingCount",
+					"ty": {
+						"k": "int"
+					},
+					"optional": true
+				},
+				{
+					"name": "followedByViewer",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": true,
+					"doc": "The signed-in person follows them. `null` when there is nobody signed in."
+				},
+				{
+					"name": "followsViewer",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": true,
+					"doc": "They follow the signed-in person. `null` when there is nobody signed in."
+				},
+				{
+					"name": "counts",
+					"ty": {
+						"k": "ref",
+						"name": "UserCounts"
+					},
+					"optional": true
+				},
+				{
+					"name": "pinned",
+					"ty": {
+						"k": "ref",
+						"name": "AnimeCard"
+					},
+					"optional": true,
+					"doc": "The anime at the top of their page."
+				},
+				{
+					"name": "links",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "ref",
+							"name": "ProfileLink"
+						}
+					},
+					"optional": false,
+					"doc": "Where else they are, in their order."
+				}
+			]
+		},
+		{
+			"name": "UserCard",
+			"doc": "Somebody with an account, as a list shows them.",
+			"fields": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "nickname",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false
+				},
+				{
+					"name": "url",
+					"ty": {
+						"k": "string"
+					},
+					"optional": false,
+					"doc": "Their page on acyka.cc."
+				},
+				{
+					"name": "avatar",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true
+				},
+				{
+					"name": "verified",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": false,
+					"doc": "Acyka has checked that they are who they say they are."
+				}
+			]
+		},
+		{
+			"name": "UserCounts",
+			"doc": "How much somebody has on their lists.",
+			"fields": [
+				{
+					"name": "animes",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false
+				},
+				{
+					"name": "episodes",
+					"ty": {
+						"k": "int"
+					},
+					"optional": false,
+					"doc": "Episodes they have marked as watched."
+				}
+			]
+		},
+		{
+			"name": "ViewerEmail",
+			"doc": "The address of the person who signed in.",
+			"fields": [
+				{
+					"name": "email",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true,
+					"doc": "Where to write to them. `null` when they have none."
+				},
+				{
+					"name": "emailVerified",
+					"ty": {
+						"k": "bool"
+					},
+					"optional": true,
+					"doc": "They have shown that the address is theirs."
+				}
+			]
+		},
+		{
+			"name": "Voice",
+			"doc": "Who speaks for a character, and in which language.",
+			"fields": [
+				{
+					"name": "language",
+					"ty": {
+						"k": "string"
+					},
+					"optional": true,
+					"doc": "A language tag: `ja` for the original. `null` when nobody has said."
+				},
+				{
+					"name": "person",
+					"ty": {
+						"k": "ref",
+						"name": "PersonCard"
+					},
+					"optional": false
+				}
+			]
+		},
+		{
+			"name": "VoicedRole",
+			"doc": "A character somebody voiced, and the anime it was in.",
+			"fields": [
+				{
+					"name": "character",
+					"ty": {
+						"k": "ref",
+						"name": "CharacterCard"
+					},
+					"optional": false
+				},
+				{
+					"name": "anime",
+					"ty": {
+						"k": "ref",
+						"name": "AnimeCard"
+					},
+					"optional": false
+				}
+			]
+		}
+	],
+	"aliases": [
+		{
+			"name": "AgeRating",
+			"doc": "Whom an anime is for.",
+			"values": [
+				{
+					"name": "G",
+					"doc": "Everybody."
+				},
+				{
+					"name": "PG",
+					"doc": "Children, with a parent."
+				},
+				{
+					"name": "PG_13",
+					"doc": "13 and older."
+				},
+				{
+					"name": "R",
+					"doc": "17 and older."
+				},
+				{
+					"name": "R_PLUS",
+					"doc": "17 and older, with nudity."
+				},
+				{
+					"name": "RX",
+					"doc": "18 and older."
+				}
+			]
+		},
+		{
+			"name": "AiringStatus",
+			"doc": "Where an anime is in its run.",
+			"values": [
+				{
+					"name": "ANNOUNCED"
+				},
+				{
+					"name": "ONGOING"
+				},
+				{
+					"name": "RELEASED"
+				}
+			]
+		},
+		{
+			"name": "AnimeKind",
+			"doc": "What kind of anime it is.",
+			"values": [
+				{
+					"name": "TV"
+				},
+				{
+					"name": "MOVIE"
+				},
+				{
+					"name": "OVA"
+				},
+				{
+					"name": "ONA"
+				},
+				{
+					"name": "SPECIAL"
+				},
+				{
+					"name": "TV_SPECIAL"
+				},
+				{
+					"name": "MUSIC"
+				},
+				{
+					"name": "OTHER"
+				}
+			]
+		},
+		{
+			"name": "AnimeSort",
+			"doc": "The order of the catalogue.",
+			"values": [
+				{
+					"name": "POPULAR",
+					"doc": "The most watched first."
+				},
+				{
+					"name": "SCORE",
+					"doc": "The best scored first."
+				},
+				{
+					"name": "NEWEST",
+					"doc": "The newest first."
+				},
+				{
+					"name": "TRENDING",
+					"doc": "What people are watching now."
+				}
+			]
+		},
+		{
+			"name": "AttachmentKind",
+			"doc": "What kind of file it is.",
+			"values": [
+				{
+					"name": "IMAGE"
+				},
+				{
+					"name": "VIDEO"
+				},
+				{
+					"name": "AUDIO"
+				},
+				{
+					"name": "FILE"
+				}
+			]
+		},
+		{
+			"name": "Lang",
+			"doc": "The language of a name or a text. What is missing in it comes in another.",
+			"values": [
+				{
+					"name": "EN"
+				},
+				{
+					"name": "RU"
+				},
+				{
+					"name": "UK"
+				},
+				{
+					"name": "UZ"
+				},
+				{
+					"name": "JA"
+				}
+			]
+		},
+		{
+			"name": "ListSort",
+			"doc": "The order of a list.",
+			"values": [
+				{
+					"name": "ARRANGED",
+					"doc": "The way its owner arranged it."
+				},
+				{
+					"name": "NEWEST",
+					"doc": "The latest added first."
+				},
+				{
+					"name": "OLDEST",
+					"doc": "The first added first."
+				},
+				{
+					"name": "SCORE",
+					"doc": "The best scored first."
+				}
+			]
+		},
+		{
+			"name": "WatchStatus",
+			"doc": "What an anime is under on somebody's list.",
+			"values": [
+				{
+					"name": "PLANNED"
+				},
+				{
+					"name": "WATCHING"
+				},
+				{
+					"name": "PAUSED"
+				},
+				{
+					"name": "DONE"
+				},
+				{
+					"name": "DROPPED"
+				}
+			]
+		}
+	],
+	"ops": [
+		{
+			"id": "anime",
+			"tag": "catalog",
+			"kind": "query",
+			"summary": "One anime, by its `id` or by its number on Shikimori.",
+			"doc": "One anime, by its `id` or by its number on Shikimori. Give one of the two.",
+			"document": "query anime($id:ID$shikimoriId:Int$lang:Lang=EN){anime(id:$id shikimoriId:$shikimoriId){...Anime}}fragment Anime on Anime{...AnimeCard names{...AnimeNames}description(lang:$lang)airedFrom airedTo episodeMinutes ageRating genres(lang:$lang)studios screenshots}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}fragment AnimeNames on AnimeNames{english romaji native russian synonyms}",
+			"text": "query anime($id: ID, $shikimoriId: Int, $lang: Lang = EN) {\n  anime(id: $id, shikimoriId: $shikimoriId) {\n    ...Anime\n  }\n}\n\nfragment Anime on Anime {\n  ...AnimeCard\n  names {\n    ...AnimeNames\n  }\n  description(lang: $lang)\n  airedFrom\n  airedTo\n  episodeMinutes\n  ageRating\n  genres(lang: $lang)\n  studios\n  screenshots\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}\n\nfragment AnimeNames on AnimeNames {\n  english\n  romaji\n  native\n  russian\n  synonyms\n}",
+			"params": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The thing's `id`, as an answer gave it."
+				},
+				{
+					"name": "shikimoriId",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Its number on Shikimori, and in its address on acyka.cc."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"anime"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "Anime"
+			},
+			"scopes": [
+				[
+					"catalog:read"
+				]
+			]
+		},
+		{
+			"id": "catalog",
+			"tag": "catalog",
+			"kind": "query",
+			"summary": "The catalogue, a page at a time.",
+			"doc": "The catalogue, a page at a time. Every filter narrows; without any it is everything, the most watched first.",
+			"document": "query catalog($text:String$kinds:[AnimeKind!]$statuses:[AiringStatus!]$genres:[String!]$ageRatings:[AgeRating!]$minScore:Float$yearFrom:Int$yearTo:Int$hasPoster:Boolean$hideDonghua:Boolean$hideCgi:Boolean$sort:AnimeSort=POPULAR$first:Int=30$after:String$lang:Lang=EN){catalog(filter:{text:$text kinds:$kinds statuses:$statuses genres:$genres ageRatings:$ageRatings minScore:$minScore yearFrom:$yearFrom yearTo:$yearTo hasPoster:$hasPoster hideDonghua:$hideDonghua hideCgi:$hideCgi}sort:$sort first:$first after:$after){nodes{...AnimeCard}next}}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}",
+			"text": "query catalog($text: String, $kinds: [AnimeKind!], $statuses: [AiringStatus!], $genres: [String!], $ageRatings: [AgeRating!], $minScore: Float, $yearFrom: Int, $yearTo: Int, $hasPoster: Boolean, $hideDonghua: Boolean, $hideCgi: Boolean, $sort: AnimeSort = POPULAR, $first: Int = 30, $after: String, $lang: Lang = EN) {\n  catalog(\n    filter: {text: $text, kinds: $kinds, statuses: $statuses, genres: $genres, ageRatings: $ageRatings, minScore: $minScore, yearFrom: $yearFrom, yearTo: $yearTo, hasPoster: $hasPoster, hideDonghua: $hideDonghua, hideCgi: $hideCgi}\n    sort: $sort\n    first: $first\n    after: $after\n  ) {\n    nodes {\n      ...AnimeCard\n    }\n    next\n  }\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}",
+			"params": [
+				{
+					"name": "text",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "In any of its names."
+				},
+				{
+					"name": "kinds",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "ref",
+							"name": "AnimeKind"
+						}
+					},
+					"required": false,
+					"written": false,
+					"doc": "Any of these."
+				},
+				{
+					"name": "statuses",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "ref",
+							"name": "AiringStatus"
+						}
+					},
+					"required": false,
+					"written": false,
+					"doc": "Any of these."
+				},
+				{
+					"name": "genres",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "string"
+						}
+					},
+					"required": false,
+					"written": false,
+					"doc": "All of these, by the names `genres` gives."
+				},
+				{
+					"name": "ageRatings",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "ref",
+							"name": "AgeRating"
+						}
+					},
+					"required": false,
+					"written": false,
+					"doc": "Any of these."
+				},
+				{
+					"name": "minScore",
+					"ty": {
+						"k": "float"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Scored this or better."
+				},
+				{
+					"name": "yearFrom",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "From this year on."
+				},
+				{
+					"name": "yearTo",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Up to this year."
+				},
+				{
+					"name": "hasPoster",
+					"ty": {
+						"k": "bool"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Only those with a poster."
+				},
+				{
+					"name": "hideDonghua",
+					"ty": {
+						"k": "bool"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Leave out Chinese animation."
+				},
+				{
+					"name": "hideCgi",
+					"ty": {
+						"k": "bool"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Leave out 3D animation."
+				},
+				{
+					"name": "sort",
+					"ty": {
+						"k": "ref",
+						"name": "AnimeSort"
+					},
+					"required": false,
+					"written": false,
+					"doc": "What comes first.",
+					"usual": "POPULAR"
+				},
+				{
+					"name": "first",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "How many, up to 100.",
+					"usual": "30"
+				},
+				{
+					"name": "after",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Where to go on from: the `next` of the page before."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"catalog"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "page",
+				"of": {
+					"k": "ref",
+					"name": "AnimeCard"
+				}
+			},
+			"scopes": [
+				[
+					"catalog:read"
+				]
+			]
+		},
+		{
+			"id": "animeCount",
+			"tag": "catalog",
+			"kind": "query",
+			"summary": "How many anime `catalog` would go through with the same filters.",
+			"doc": "How many anime `catalog` would go through with the same filters.",
+			"document": "query animeCount($text:String$kinds:[AnimeKind!]$statuses:[AiringStatus!]$genres:[String!]$ageRatings:[AgeRating!]$minScore:Float$yearFrom:Int$yearTo:Int$hasPoster:Boolean$hideDonghua:Boolean$hideCgi:Boolean){animeCount(filter:{text:$text kinds:$kinds statuses:$statuses genres:$genres ageRatings:$ageRatings minScore:$minScore yearFrom:$yearFrom yearTo:$yearTo hasPoster:$hasPoster hideDonghua:$hideDonghua hideCgi:$hideCgi})}",
+			"text": "query animeCount($text: String, $kinds: [AnimeKind!], $statuses: [AiringStatus!], $genres: [String!], $ageRatings: [AgeRating!], $minScore: Float, $yearFrom: Int, $yearTo: Int, $hasPoster: Boolean, $hideDonghua: Boolean, $hideCgi: Boolean) {\n  animeCount(\n    filter: {text: $text, kinds: $kinds, statuses: $statuses, genres: $genres, ageRatings: $ageRatings, minScore: $minScore, yearFrom: $yearFrom, yearTo: $yearTo, hasPoster: $hasPoster, hideDonghua: $hideDonghua, hideCgi: $hideCgi}\n  )\n}",
+			"params": [
+				{
+					"name": "text",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "In any of its names."
+				},
+				{
+					"name": "kinds",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "ref",
+							"name": "AnimeKind"
+						}
+					},
+					"required": false,
+					"written": false,
+					"doc": "Any of these."
+				},
+				{
+					"name": "statuses",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "ref",
+							"name": "AiringStatus"
+						}
+					},
+					"required": false,
+					"written": false,
+					"doc": "Any of these."
+				},
+				{
+					"name": "genres",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "string"
+						}
+					},
+					"required": false,
+					"written": false,
+					"doc": "All of these, by the names `genres` gives."
+				},
+				{
+					"name": "ageRatings",
+					"ty": {
+						"k": "array",
+						"of": {
+							"k": "ref",
+							"name": "AgeRating"
+						}
+					},
+					"required": false,
+					"written": false,
+					"doc": "Any of these."
+				},
+				{
+					"name": "minScore",
+					"ty": {
+						"k": "float"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Scored this or better."
+				},
+				{
+					"name": "yearFrom",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "From this year on."
+				},
+				{
+					"name": "yearTo",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Up to this year."
+				},
+				{
+					"name": "hasPoster",
+					"ty": {
+						"k": "bool"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Only those with a poster."
+				},
+				{
+					"name": "hideDonghua",
+					"ty": {
+						"k": "bool"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Leave out Chinese animation."
+				},
+				{
+					"name": "hideCgi",
+					"ty": {
+						"k": "bool"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Leave out 3D animation."
+				}
+			],
+			"at": [
+				"animeCount"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "int"
+			},
+			"scopes": [
+				[
+					"catalog:read"
+				]
+			]
+		},
+		{
+			"id": "randomAnime",
+			"tag": "catalog",
+			"kind": "query",
+			"summary": "Something to watch, picked at random.",
+			"doc": "Something to watch, picked at random. A new one every time.",
+			"document": "query randomAnime($lang:Lang=EN){randomAnime{...Anime}}fragment Anime on Anime{...AnimeCard names{...AnimeNames}description(lang:$lang)airedFrom airedTo episodeMinutes ageRating genres(lang:$lang)studios screenshots}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}fragment AnimeNames on AnimeNames{english romaji native russian synonyms}",
+			"text": "query randomAnime($lang: Lang = EN) {\n  randomAnime {\n    ...Anime\n  }\n}\n\nfragment Anime on Anime {\n  ...AnimeCard\n  names {\n    ...AnimeNames\n  }\n  description(lang: $lang)\n  airedFrom\n  airedTo\n  episodeMinutes\n  ageRating\n  genres(lang: $lang)\n  studios\n  screenshots\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}\n\nfragment AnimeNames on AnimeNames {\n  english\n  romaji\n  native\n  russian\n  synonyms\n}",
+			"params": [
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"randomAnime"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "Anime"
+			},
+			"scopes": [
+				[
+					"catalog:read"
+				]
+			]
+		},
+		{
+			"id": "genres",
+			"tag": "catalog",
+			"kind": "query",
+			"summary": "Every genre the catalogue has, by the names `catalog` takes.",
+			"doc": "Every genre the catalogue has, by the names `catalog` takes.",
+			"document": "query genres($lang:Lang=EN){genres(lang:$lang)}",
+			"text": "query genres($lang: Lang = EN) {\n  genres(lang: $lang)\n}",
+			"params": [
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"genres"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "array",
+				"of": {
+					"k": "string"
+				}
+			},
+			"scopes": [
+				[
+					"catalog:read"
+				]
+			]
+		},
+		{
+			"id": "schedule",
+			"tag": "catalog",
+			"kind": "query",
+			"summary": "The episodes of the coming week, in the order they air.",
+			"doc": "The episodes of the coming week, in the order they air.",
+			"document": "query schedule($lang:Lang=EN){schedule{...Airing}}fragment Airing on Airing{episode date at aired available anime{...AnimeCard}}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}",
+			"text": "query schedule($lang: Lang = EN) {\n  schedule {\n    ...Airing\n  }\n}\n\nfragment Airing on Airing {\n  episode\n  date\n  at\n  aired\n  available\n  anime {\n    ...AnimeCard\n  }\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}",
+			"params": [
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"schedule"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "array",
+				"of": {
+					"k": "ref",
+					"name": "Airing"
+				}
+			},
+			"scopes": [
+				[
+					"catalog:read"
+				]
+			]
+		},
+		{
+			"id": "search",
+			"tag": "catalog",
+			"kind": "query",
+			"summary": "One text, looked for among anime, characters and people at once.",
+			"doc": "One text, looked for among anime, characters and people at once. People with an account are `searchUsers`.",
+			"document": "query search($text:String!$lang:Lang=EN){search(text:$text){...SearchResult}}fragment SearchResult on SearchResult{text animes{...AnimeCard}characters{...CharacterCard}people{...PersonCard}}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}fragment CharacterCard on Character{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster}fragment PersonCard on Person{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster}",
+			"text": "query search($text: String!, $lang: Lang = EN) {\n  search(text: $text) {\n    ...SearchResult\n  }\n}\n\nfragment SearchResult on SearchResult {\n  text\n  animes {\n    ...AnimeCard\n  }\n  characters {\n    ...CharacterCard\n  }\n  people {\n    ...PersonCard\n  }\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}\n\nfragment CharacterCard on Character {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n}\n\nfragment PersonCard on Person {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n}",
+			"params": [
+				{
+					"name": "text",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "What to look for."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"search"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "SearchResult"
+			},
+			"scopes": [
+				[
+					"catalog:read"
+				]
+			]
+		},
+		{
+			"id": "animeCharacters",
+			"tag": "catalog",
+			"kind": "query",
+			"summary": "The characters of an anime, the main ones first, and who voiced them.",
+			"doc": "The characters of an anime, the main ones first, and who voiced them.",
+			"document": "query animeCharacters($id:ID!$first:Int=30$after:String$lang:Lang=EN){anime(id:$id){characters(first:$first after:$after){nodes{...CharacterCredit}next}}}fragment CharacterCredit on CharacterCredit{main roles character{...CharacterCard}voices{...Voice}}fragment CharacterCard on Character{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster}fragment Voice on Voice{language person{...PersonCard}}fragment PersonCard on Person{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster}",
+			"text": "query animeCharacters($id: ID!, $first: Int = 30, $after: String, $lang: Lang = EN) {\n  anime(id: $id) {\n    characters(first: $first, after: $after) {\n      nodes {\n        ...CharacterCredit\n      }\n      next\n    }\n  }\n}\n\nfragment CharacterCredit on CharacterCredit {\n  main\n  roles\n  character {\n    ...CharacterCard\n  }\n  voices {\n    ...Voice\n  }\n}\n\nfragment CharacterCard on Character {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n}\n\nfragment Voice on Voice {\n  language\n  person {\n    ...PersonCard\n  }\n}\n\nfragment PersonCard on Person {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n}",
+			"params": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The thing's `id`, as an answer gave it."
+				},
+				{
+					"name": "first",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "How many on a page, up to 100.",
+					"usual": "30"
+				},
+				{
+					"name": "after",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Where to go on from: the `next` of the page before."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"anime",
+				"characters"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "page",
+				"of": {
+					"k": "ref",
+					"name": "CharacterCredit"
+				}
+			},
+			"scopes": [
+				[
+					"catalog:read"
+				]
+			]
+		},
+		{
+			"id": "animeStaff",
+			"tag": "catalog",
+			"kind": "query",
+			"summary": "Who made an anime, and what each of them did.",
+			"doc": "Who made an anime, and what each of them did.",
+			"document": "query animeStaff($id:ID!$first:Int=30$after:String$lang:Lang=EN){anime(id:$id){staff(first:$first after:$after){nodes{...StaffCredit}next}}}fragment StaffCredit on StaffCredit{roles person{...PersonCard}}fragment PersonCard on Person{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster}",
+			"text": "query animeStaff($id: ID!, $first: Int = 30, $after: String, $lang: Lang = EN) {\n  anime(id: $id) {\n    staff(first: $first, after: $after) {\n      nodes {\n        ...StaffCredit\n      }\n      next\n    }\n  }\n}\n\nfragment StaffCredit on StaffCredit {\n  roles\n  person {\n    ...PersonCard\n  }\n}\n\nfragment PersonCard on Person {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n}",
+			"params": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The thing's `id`, as an answer gave it."
+				},
+				{
+					"name": "first",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "How many on a page, up to 100.",
+					"usual": "30"
+				},
+				{
+					"name": "after",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Where to go on from: the `next` of the page before."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"anime",
+				"staff"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "page",
+				"of": {
+					"k": "ref",
+					"name": "StaffCredit"
+				}
+			},
+			"scopes": [
+				[
+					"catalog:read"
+				]
+			]
+		},
+		{
+			"id": "animeFranchise",
+			"tag": "catalog",
+			"kind": "query",
+			"summary": "The whole franchise by year, this anime included.",
+			"doc": "The whole franchise by year, this anime included.",
+			"document": "query animeFranchise($id:ID!$lang:Lang=EN){anime(id:$id){franchise{...FranchiseEntry}}}fragment FranchiseEntry on FranchiseEntry{current anime{...AnimeCard}}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}",
+			"text": "query animeFranchise($id: ID!, $lang: Lang = EN) {\n  anime(id: $id) {\n    franchise {\n      ...FranchiseEntry\n    }\n  }\n}\n\nfragment FranchiseEntry on FranchiseEntry {\n  current\n  anime {\n    ...AnimeCard\n  }\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}",
+			"params": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The thing's `id`, as an answer gave it."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"anime",
+				"franchise"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "array",
+				"of": {
+					"k": "ref",
+					"name": "FranchiseEntry"
+				}
+			},
+			"scopes": [
+				[
+					"catalog:read"
+				]
+			]
+		},
+		{
+			"id": "similarAnime",
+			"tag": "catalog",
+			"kind": "query",
+			"summary": "Up to twelve anime like this one, the closest first.",
+			"doc": "Up to twelve anime like this one, the closest first.",
+			"document": "query similarAnime($id:ID!$lang:Lang=EN){anime(id:$id){similar{...AnimeCard}}}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}",
+			"text": "query similarAnime($id: ID!, $lang: Lang = EN) {\n  anime(id: $id) {\n    similar {\n      ...AnimeCard\n    }\n  }\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}",
+			"params": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The thing's `id`, as an answer gave it."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"anime",
+				"similar"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "array",
+				"of": {
+					"k": "ref",
+					"name": "AnimeCard"
+				}
+			},
+			"scopes": [
+				[
+					"catalog:read"
+				]
+			]
+		},
+		{
+			"id": "episodeFrames",
+			"tag": "catalog",
+			"kind": "query",
+			"summary": "Frames from each episode.",
+			"doc": "Frames from each episode. Episodes without any are left out.",
+			"document": "query episodeFrames($id:ID!){anime(id:$id){episodeFrames{...EpisodeFrames}}}fragment EpisodeFrames on EpisodeFrames{episode frames}",
+			"text": "query episodeFrames($id: ID!) {\n  anime(id: $id) {\n    episodeFrames {\n      ...EpisodeFrames\n    }\n  }\n}\n\nfragment EpisodeFrames on EpisodeFrames {\n  episode\n  frames\n}",
+			"params": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The thing's `id`, as an answer gave it."
+				}
+			],
+			"at": [
+				"anime",
+				"episodeFrames"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "array",
+				"of": {
+					"k": "ref",
+					"name": "EpisodeFrames"
+				}
+			},
+			"scopes": [
+				[
+					"catalog:read"
+				]
+			]
+		},
+		{
+			"id": "character",
+			"tag": "catalog",
+			"kind": "query",
+			"summary": "One character, and everybody who voiced them.",
+			"doc": "One character, and everybody who voiced them.",
+			"document": "query character($id:ID!$lang:Lang=EN){character(id:$id){...Character}}fragment Character on Character{...CharacterCard animeCount voices{...Voice}}fragment CharacterCard on Character{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster}fragment Voice on Voice{language person{...PersonCard}}fragment PersonCard on Person{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster}",
+			"text": "query character($id: ID!, $lang: Lang = EN) {\n  character(id: $id) {\n    ...Character\n  }\n}\n\nfragment Character on Character {\n  ...CharacterCard\n  animeCount\n  voices {\n    ...Voice\n  }\n}\n\nfragment CharacterCard on Character {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n}\n\nfragment Voice on Voice {\n  language\n  person {\n    ...PersonCard\n  }\n}\n\nfragment PersonCard on Person {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n}",
+			"params": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The thing's `id`, as an answer gave it."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"character"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "Character"
+			},
+			"scopes": [
+				[
+					"catalog:read"
+				]
+			]
+		},
+		{
+			"id": "characterAnime",
+			"tag": "catalog",
+			"kind": "query",
+			"summary": "The anime a character is in, the most watched first.",
+			"doc": "The anime a character is in, the most watched first.",
+			"document": "query characterAnime($id:ID!$first:Int=30$after:String$lang:Lang=EN){character(id:$id){animes(first:$first after:$after){nodes{...Appearance}next}}}fragment Appearance on Appearance{roles anime{...AnimeCard}}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}",
+			"text": "query characterAnime($id: ID!, $first: Int = 30, $after: String, $lang: Lang = EN) {\n  character(id: $id) {\n    animes(first: $first, after: $after) {\n      nodes {\n        ...Appearance\n      }\n      next\n    }\n  }\n}\n\nfragment Appearance on Appearance {\n  roles\n  anime {\n    ...AnimeCard\n  }\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}",
+			"params": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The thing's `id`, as an answer gave it."
+				},
+				{
+					"name": "first",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "How many on a page, up to 100.",
+					"usual": "30"
+				},
+				{
+					"name": "after",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Where to go on from: the `next` of the page before."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"character",
+				"animes"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "page",
+				"of": {
+					"k": "ref",
+					"name": "Appearance"
+				}
+			},
+			"scopes": [
+				[
+					"catalog:read"
+				]
+			]
+		},
+		{
+			"id": "person",
+			"tag": "catalog",
+			"kind": "query",
+			"summary": "Somebody who made an anime or voiced a character.",
+			"doc": "Somebody who made an anime or voiced a character.",
+			"document": "query person($id:ID!$lang:Lang=EN){person(id:$id){...Person}}fragment Person on Person{...PersonCard nativeName website voiceActor mangaka producer animeCount roleCount}fragment PersonCard on Person{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster}",
+			"text": "query person($id: ID!, $lang: Lang = EN) {\n  person(id: $id) {\n    ...Person\n  }\n}\n\nfragment Person on Person {\n  ...PersonCard\n  nativeName\n  website\n  voiceActor\n  mangaka\n  producer\n  animeCount\n  roleCount\n}\n\nfragment PersonCard on Person {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n}",
+			"params": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The thing's `id`, as an answer gave it."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"person"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "Person"
+			},
+			"scopes": [
+				[
+					"catalog:read"
+				]
+			]
+		},
+		{
+			"id": "personAnime",
+			"tag": "catalog",
+			"kind": "query",
+			"summary": "The anime somebody worked on, the most watched first, and as what.",
+			"doc": "The anime somebody worked on, the most watched first, and as what.",
+			"document": "query personAnime($id:ID!$first:Int=30$after:String$lang:Lang=EN){person(id:$id){animes(first:$first after:$after){nodes{...Appearance}next}}}fragment Appearance on Appearance{roles anime{...AnimeCard}}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}",
+			"text": "query personAnime($id: ID!, $first: Int = 30, $after: String, $lang: Lang = EN) {\n  person(id: $id) {\n    animes(first: $first, after: $after) {\n      nodes {\n        ...Appearance\n      }\n      next\n    }\n  }\n}\n\nfragment Appearance on Appearance {\n  roles\n  anime {\n    ...AnimeCard\n  }\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}",
+			"params": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The thing's `id`, as an answer gave it."
+				},
+				{
+					"name": "first",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "How many on a page, up to 100.",
+					"usual": "30"
+				},
+				{
+					"name": "after",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Where to go on from: the `next` of the page before."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"person",
+				"animes"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "page",
+				"of": {
+					"k": "ref",
+					"name": "Appearance"
+				}
+			},
+			"scopes": [
+				[
+					"catalog:read"
+				]
+			]
+		},
+		{
+			"id": "personRoles",
+			"tag": "catalog",
+			"kind": "query",
+			"summary": "The characters somebody voiced, and in what.",
+			"doc": "The characters somebody voiced, and in what.",
+			"document": "query personRoles($id:ID!$first:Int=30$after:String$lang:Lang=EN){person(id:$id){roles(first:$first after:$after){nodes{...VoicedRole}next}}}fragment VoicedRole on VoicedRole{character{...CharacterCard}anime{...AnimeCard}}fragment CharacterCard on Character{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}",
+			"text": "query personRoles($id: ID!, $first: Int = 30, $after: String, $lang: Lang = EN) {\n  person(id: $id) {\n    roles(first: $first, after: $after) {\n      nodes {\n        ...VoicedRole\n      }\n      next\n    }\n  }\n}\n\nfragment VoicedRole on VoicedRole {\n  character {\n    ...CharacterCard\n  }\n  anime {\n    ...AnimeCard\n  }\n}\n\nfragment CharacterCard on Character {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}",
+			"params": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The thing's `id`, as an answer gave it."
+				},
+				{
+					"name": "first",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "How many on a page, up to 100.",
+					"usual": "30"
+				},
+				{
+					"name": "after",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Where to go on from: the `next` of the page before."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"person",
+				"roles"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "page",
+				"of": {
+					"k": "ref",
+					"name": "VoicedRole"
+				}
+			},
+			"scopes": [
+				[
+					"catalog:read"
+				]
+			]
+		},
+		{
+			"id": "viewer",
+			"tag": "viewer",
+			"kind": "query",
+			"summary": "The person who signed in to your application.",
+			"doc": "The person who signed in to your application.",
+			"document": "query viewer($lang:Lang=EN){viewer{user{...User}}}fragment User on User{...UserCard otherNames banner bio about joinedAt followerCount followingCount followedByViewer followsViewer counts{...UserCounts}pinned{...AnimeCard}links{...ProfileLink}}fragment UserCard on User{id nickname url avatar verified}fragment UserCounts on UserCounts{animes episodes}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}fragment ProfileLink on ProfileLink{service address label}",
+			"text": "query viewer($lang: Lang = EN) {\n  viewer {\n    user {\n      ...User\n    }\n  }\n}\n\nfragment User on User {\n  ...UserCard\n  otherNames\n  banner\n  bio\n  about\n  joinedAt\n  followerCount\n  followingCount\n  followedByViewer\n  followsViewer\n  counts {\n    ...UserCounts\n  }\n  pinned {\n    ...AnimeCard\n  }\n  links {\n    ...ProfileLink\n  }\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}\n\nfragment UserCounts on UserCounts {\n  animes\n  episodes\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}\n\nfragment ProfileLink on ProfileLink {\n  service\n  address\n  label\n}",
+			"params": [
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"viewer",
+				"user"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "User"
+			},
+			"scopes": [
+				[
+					"profile"
+				],
+				[
+					"social:read"
+				]
+			]
+		},
+		{
+			"id": "viewerEmail",
+			"tag": "viewer",
+			"kind": "query",
+			"summary": "Where to write to them, and whether they have shown that the address is theirs.",
+			"doc": "Where to write to them, and whether they have shown that the address is theirs.",
+			"document": "query viewerEmail{viewer{...ViewerEmail}}fragment ViewerEmail on Viewer{email emailVerified}",
+			"text": "query viewerEmail {\n  viewer {\n    ...ViewerEmail\n  }\n}\n\nfragment ViewerEmail on Viewer {\n  email\n  emailVerified\n}",
+			"params": [],
+			"at": [
+				"viewer"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "ViewerEmail"
+			},
+			"scopes": [
+				[
+					"email"
+				]
+			]
+		},
+		{
+			"id": "viewerLists",
+			"tag": "viewer",
+			"kind": "query",
+			"summary": "Every list they own or are a member of, the private ones too.",
+			"doc": "Every list they own or are a member of, the private ones too.",
+			"document": "query viewerLists{viewer{lists{...AnimeListCard}}}fragment AnimeListCard on List{id code url name status color cover posters public size}",
+			"text": "query viewerLists {\n  viewer {\n    lists {\n      ...AnimeListCard\n    }\n  }\n}\n\nfragment AnimeListCard on List {\n  id\n  code\n  url\n  name\n  status\n  color\n  cover\n  posters\n  public\n  size\n}",
+			"params": [],
+			"at": [
+				"viewer",
+				"lists"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "array",
+				"of": {
+					"k": "ref",
+					"name": "AnimeListCard"
+				}
+			},
+			"scopes": [
+				[
+					"lists:read"
+				]
+			]
+		},
+		{
+			"id": "viewerSavedLists",
+			"tag": "viewer",
+			"kind": "query",
+			"summary": "Other people's lists they keep saved, the latest saved first.",
+			"doc": "Other people's lists they keep saved, the latest saved first.",
+			"document": "query viewerSavedLists{viewer{savedLists{...AnimeListCard}}}fragment AnimeListCard on List{id code url name status color cover posters public size}",
+			"text": "query viewerSavedLists {\n  viewer {\n    savedLists {\n      ...AnimeListCard\n    }\n  }\n}\n\nfragment AnimeListCard on List {\n  id\n  code\n  url\n  name\n  status\n  color\n  cover\n  posters\n  public\n  size\n}",
+			"params": [],
+			"at": [
+				"viewer",
+				"savedLists"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "array",
+				"of": {
+					"k": "ref",
+					"name": "AnimeListCard"
+				}
+			},
+			"scopes": [
+				[
+					"lists:read"
+				]
+			]
+		},
+		{
+			"id": "viewerAnime",
+			"tag": "viewer",
+			"kind": "query",
+			"summary": "The anime they keep, the latest change first: everything, or one status.",
+			"doc": "The anime they keep, the latest change first: everything, or one status.",
+			"document": "query viewerAnime($status:WatchStatus$first:Int=30$after:String$lang:Lang=EN){viewer{animes(status:$status first:$first after:$after){nodes{...Entry}next}}}fragment Entry on Entry{status episode score rewatching updatedAt anime{...AnimeCard}}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}",
+			"text": "query viewerAnime($status: WatchStatus, $first: Int = 30, $after: String, $lang: Lang = EN) {\n  viewer {\n    animes(status: $status, first: $first, after: $after) {\n      nodes {\n        ...Entry\n      }\n      next\n    }\n  }\n}\n\nfragment Entry on Entry {\n  status\n  episode\n  score\n  rewatching\n  updatedAt\n  anime {\n    ...AnimeCard\n  }\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}",
+			"params": [
+				{
+					"name": "status",
+					"ty": {
+						"k": "ref",
+						"name": "WatchStatus"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The status it is under."
+				},
+				{
+					"name": "first",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "How many on a page, up to 100.",
+					"usual": "30"
+				},
+				{
+					"name": "after",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Where to go on from: the `next` of the page before."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"viewer",
+				"animes"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "page",
+				"of": {
+					"k": "ref",
+					"name": "Entry"
+				}
+			},
+			"scopes": [
+				[
+					"lists:read"
+				]
+			]
+		},
+		{
+			"id": "viewerEntry",
+			"tag": "viewer",
+			"kind": "query",
+			"summary": "What they have about one anime: a status, an episode, a score.",
+			"doc": "What they have about one anime: a status, an episode, a score. Nothing when there is none of it.",
+			"document": "query viewerEntry($animeId:ID!$lang:Lang=EN){viewer{anime(id:$animeId){...Entry}}}fragment Entry on Entry{status episode score rewatching updatedAt anime{...AnimeCard}}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}",
+			"text": "query viewerEntry($animeId: ID!, $lang: Lang = EN) {\n  viewer {\n    anime(id: $animeId) {\n      ...Entry\n    }\n  }\n}\n\nfragment Entry on Entry {\n  status\n  episode\n  score\n  rewatching\n  updatedAt\n  anime {\n    ...AnimeCard\n  }\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}",
+			"params": [
+				{
+					"name": "animeId",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The anime's `id`, as an answer gave it."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"viewer",
+				"anime"
+			],
+			"maybe": true,
+			"ok": {
+				"k": "ref",
+				"name": "Entry"
+			},
+			"scopes": [
+				[
+					"lists:read"
+				]
+			]
+		},
+		{
+			"id": "viewerPosts",
+			"tag": "viewer",
+			"kind": "query",
+			"summary": "What they wrote, the newest first.",
+			"doc": "What they wrote, the newest first.",
+			"document": "query viewerPosts($first:Int=30$after:String$lang:Lang=EN){viewer{posts(first:$first after:$after){nodes{...Post}next}}}fragment Post on Post{id text episode createdAt likes score replyTo replies author{...UserCard}anime{...AnimeCard}attachments{...Attachment}}fragment UserCard on User{id nickname url avatar verified}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}fragment Attachment on Attachment{kind url name bytes mime width height durationMs}",
+			"text": "query viewerPosts($first: Int = 30, $after: String, $lang: Lang = EN) {\n  viewer {\n    posts(first: $first, after: $after) {\n      nodes {\n        ...Post\n      }\n      next\n    }\n  }\n}\n\nfragment Post on Post {\n  id\n  text\n  episode\n  createdAt\n  likes\n  score\n  replyTo\n  replies\n  author {\n    ...UserCard\n  }\n  anime {\n    ...AnimeCard\n  }\n  attachments {\n    ...Attachment\n  }\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}\n\nfragment Attachment on Attachment {\n  kind\n  url\n  name\n  bytes\n  mime\n  width\n  height\n  durationMs\n}",
+			"params": [
+				{
+					"name": "first",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "How many on a page, up to 100.",
+					"usual": "30"
+				},
+				{
+					"name": "after",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Where to go on from: the `next` of the page before."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"viewer",
+				"posts"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "page",
+				"of": {
+					"k": "ref",
+					"name": "Post"
+				}
+			},
+			"scopes": [
+				[
+					"social:read"
+				]
+			]
+		},
+		{
+			"id": "viewerFeed",
+			"tag": "viewer",
+			"kind": "query",
+			"summary": "What the people they follow wrote, the newest first.",
+			"doc": "What the people they follow wrote, the newest first.",
+			"document": "query viewerFeed($first:Int=30$after:String$lang:Lang=EN){viewer{feed(first:$first after:$after){nodes{...Post}next}}}fragment Post on Post{id text episode createdAt likes score replyTo replies author{...UserCard}anime{...AnimeCard}attachments{...Attachment}}fragment UserCard on User{id nickname url avatar verified}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}fragment Attachment on Attachment{kind url name bytes mime width height durationMs}",
+			"text": "query viewerFeed($first: Int = 30, $after: String, $lang: Lang = EN) {\n  viewer {\n    feed(first: $first, after: $after) {\n      nodes {\n        ...Post\n      }\n      next\n    }\n  }\n}\n\nfragment Post on Post {\n  id\n  text\n  episode\n  createdAt\n  likes\n  score\n  replyTo\n  replies\n  author {\n    ...UserCard\n  }\n  anime {\n    ...AnimeCard\n  }\n  attachments {\n    ...Attachment\n  }\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}\n\nfragment Attachment on Attachment {\n  kind\n  url\n  name\n  bytes\n  mime\n  width\n  height\n  durationMs\n}",
+			"params": [
+				{
+					"name": "first",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "How many on a page, up to 100.",
+					"usual": "30"
+				},
+				{
+					"name": "after",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Where to go on from: the `next` of the page before."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"viewer",
+				"feed"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "page",
+				"of": {
+					"k": "ref",
+					"name": "Post"
+				}
+			},
+			"scopes": [
+				[
+					"social:read"
+				]
+			]
+		},
+		{
+			"id": "viewerVote",
+			"tag": "viewer",
+			"kind": "query",
+			"summary": "How they voted on a post: 1, -1, or 0.",
+			"doc": "How they voted on a post: 1, -1, or 0.",
+			"document": "query viewerVote($postId:ID!){post(id:$postId){viewerVote}}",
+			"text": "query viewerVote($postId: ID!) {\n  post(id: $postId) {\n    viewerVote\n  }\n}",
+			"params": [
+				{
+					"name": "postId",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The post's `id`."
+				}
+			],
+			"at": [
+				"post",
+				"viewerVote"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "int"
+			},
+			"scopes": [
+				[
+					"social:read"
+				]
+			]
+		},
+		{
+			"id": "setStatus",
+			"tag": "lists",
+			"kind": "mutation",
+			"summary": "Put an anime under a status, or take it out from under one with `null`.",
+			"doc": "Put an anime under a status, or take it out from under one with `null`. The episode and the score stay.",
+			"document": "mutation setStatus($animeId:ID!$status:WatchStatus$lang:Lang=EN){setStatus(animeId:$animeId status:$status){...Entry}}fragment Entry on Entry{status episode score rewatching updatedAt anime{...AnimeCard}}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}",
+			"text": "mutation setStatus($animeId: ID!, $status: WatchStatus, $lang: Lang = EN) {\n  setStatus(animeId: $animeId, status: $status) {\n    ...Entry\n  }\n}\n\nfragment Entry on Entry {\n  status\n  episode\n  score\n  rewatching\n  updatedAt\n  anime {\n    ...AnimeCard\n  }\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}",
+			"params": [
+				{
+					"name": "animeId",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The anime's `id`, as an answer gave it."
+				},
+				{
+					"name": "status",
+					"ty": {
+						"k": "ref",
+						"name": "WatchStatus"
+					},
+					"required": true,
+					"written": true,
+					"doc": "It has to be written, even when it is `null`."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"setStatus"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "Entry"
+			},
+			"scopes": [
+				[
+					"lists:write"
+				]
+			]
+		},
+		{
+			"id": "setProgress",
+			"tag": "lists",
+			"kind": "mutation",
+			"summary": "Say which episode the person has watched up to.",
+			"doc": "Say which episode the person has watched up to. The first episode of an anime with no status, or a planned one, makes it `WATCHING`.",
+			"document": "mutation setProgress($animeId:ID!$episode:Int!$rewatching:Boolean$lang:Lang=EN){setProgress(animeId:$animeId episode:$episode rewatching:$rewatching){...Entry}}fragment Entry on Entry{status episode score rewatching updatedAt anime{...AnimeCard}}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}",
+			"text": "mutation setProgress($animeId: ID!, $episode: Int!, $rewatching: Boolean, $lang: Lang = EN) {\n  setProgress(animeId: $animeId, episode: $episode, rewatching: $rewatching) {\n    ...Entry\n  }\n}\n\nfragment Entry on Entry {\n  status\n  episode\n  score\n  rewatching\n  updatedAt\n  anime {\n    ...AnimeCard\n  }\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}",
+			"params": [
+				{
+					"name": "animeId",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The anime's `id`, as an answer gave it."
+				},
+				{
+					"name": "episode",
+					"ty": {
+						"k": "int"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The last episode watched."
+				},
+				{
+					"name": "rewatching",
+					"ty": {
+						"k": "bool"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Whether they have seen it before."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"setProgress"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "Entry"
+			},
+			"scopes": [
+				[
+					"lists:write"
+				]
+			]
+		},
+		{
+			"id": "rate",
+			"tag": "lists",
+			"kind": "mutation",
+			"summary": "Score an anime from 1 to 10, or take the score back with `null`.",
+			"doc": "Score an anime from 1 to 10, or take the score back with `null`.",
+			"document": "mutation rate($animeId:ID!$score:Int$lang:Lang=EN){rate(animeId:$animeId score:$score){...Entry}}fragment Entry on Entry{status episode score rewatching updatedAt anime{...AnimeCard}}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}",
+			"text": "mutation rate($animeId: ID!, $score: Int, $lang: Lang = EN) {\n  rate(animeId: $animeId, score: $score) {\n    ...Entry\n  }\n}\n\nfragment Entry on Entry {\n  status\n  episode\n  score\n  rewatching\n  updatedAt\n  anime {\n    ...AnimeCard\n  }\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}",
+			"params": [
+				{
+					"name": "animeId",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The anime's `id`, as an answer gave it."
+				},
+				{
+					"name": "score",
+					"ty": {
+						"k": "int"
+					},
+					"required": true,
+					"written": true,
+					"doc": "It has to be written, even when it is `null`."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"rate"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "Entry"
+			},
+			"scopes": [
+				[
+					"lists:write"
+				]
+			]
+		},
+		{
+			"id": "list",
+			"tag": "lists",
+			"kind": "query",
+			"summary": "A list by its `code`, the last part of its address.",
+			"doc": "A list by its `code`, the last part of its address. One you may not see is like one that does not exist.",
+			"document": "query list($code:String!){list(code:$code){...AnimeList}}fragment AnimeList on List{...AnimeListCard about createdAt updatedAt saves genres commentCount owner{...UserCard}rights{...ListRights}groups{...ListGroup}}fragment AnimeListCard on List{id code url name status color cover posters public size}fragment UserCard on User{id nickname url avatar verified}fragment ListRights on ListRights{owner member add remove arrange edit}fragment ListGroup on ListGroup{id name position}",
+			"text": "query list($code: String!) {\n  list(code: $code) {\n    ...AnimeList\n  }\n}\n\nfragment AnimeList on List {\n  ...AnimeListCard\n  about\n  createdAt\n  updatedAt\n  saves\n  genres\n  commentCount\n  owner {\n    ...UserCard\n  }\n  rights {\n    ...ListRights\n  }\n  groups {\n    ...ListGroup\n  }\n}\n\nfragment AnimeListCard on List {\n  id\n  code\n  url\n  name\n  status\n  color\n  cover\n  posters\n  public\n  size\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}\n\nfragment ListRights on ListRights {\n  owner\n  member\n  add\n  remove\n  arrange\n  edit\n}\n\nfragment ListGroup on ListGroup {\n  id\n  name\n  position\n}",
+			"params": [
+				{
+					"name": "code",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The last part of the list's address."
+				}
+			],
+			"at": [
+				"list"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "AnimeList"
+			},
+			"scopes": [
+				[
+					"lists:read"
+				],
+				[
+					"people:read"
+				]
+			]
+		},
+		{
+			"id": "listItems",
+			"tag": "lists",
+			"kind": "query",
+			"summary": "What is in a list.",
+			"doc": "What is in a list.",
+			"document": "query listItems($code:String!$sort:ListSort=ARRANGED$text:String$first:Int=30$after:String$lang:Lang=EN){list(code:$code){items(sort:$sort text:$text first:$first after:$after){nodes{...ListItem}next}}}fragment ListItem on ListItem{position groupId note addedAt anime{...AnimeCard}}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}",
+			"text": "query listItems($code: String!, $sort: ListSort = ARRANGED, $text: String, $first: Int = 30, $after: String, $lang: Lang = EN) {\n  list(code: $code) {\n    items(sort: $sort, text: $text, first: $first, after: $after) {\n      nodes {\n        ...ListItem\n      }\n      next\n    }\n  }\n}\n\nfragment ListItem on ListItem {\n  position\n  groupId\n  note\n  addedAt\n  anime {\n    ...AnimeCard\n  }\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}",
+			"params": [
+				{
+					"name": "code",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The last part of the list's address."
+				},
+				{
+					"name": "sort",
+					"ty": {
+						"k": "ref",
+						"name": "ListSort"
+					},
+					"required": false,
+					"written": false,
+					"doc": "What comes first.",
+					"usual": "ARRANGED"
+				},
+				{
+					"name": "text",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Only what has this in any of its names."
+				},
+				{
+					"name": "first",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "How many on a page, up to 100.",
+					"usual": "30"
+				},
+				{
+					"name": "after",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Where to go on from: the `next` of the page before."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"list",
+				"items"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "page",
+				"of": {
+					"k": "ref",
+					"name": "ListItem"
+				}
+			},
+			"scopes": [
+				[
+					"lists:read"
+				],
+				[
+					"people:read"
+				]
+			]
+		},
+		{
+			"id": "listComments",
+			"tag": "lists",
+			"kind": "query",
+			"summary": "What is said under a list, the newest first.",
+			"doc": "What is said under a list, the newest first.",
+			"document": "query listComments($code:String!$first:Int=30$after:String$lang:Lang=EN){list(code:$code){comments(first:$first after:$after){nodes{...Post}next}}}fragment Post on Post{id text episode createdAt likes score replyTo replies author{...UserCard}anime{...AnimeCard}attachments{...Attachment}}fragment UserCard on User{id nickname url avatar verified}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}fragment Attachment on Attachment{kind url name bytes mime width height durationMs}",
+			"text": "query listComments($code: String!, $first: Int = 30, $after: String, $lang: Lang = EN) {\n  list(code: $code) {\n    comments(first: $first, after: $after) {\n      nodes {\n        ...Post\n      }\n      next\n    }\n  }\n}\n\nfragment Post on Post {\n  id\n  text\n  episode\n  createdAt\n  likes\n  score\n  replyTo\n  replies\n  author {\n    ...UserCard\n  }\n  anime {\n    ...AnimeCard\n  }\n  attachments {\n    ...Attachment\n  }\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}\n\nfragment Attachment on Attachment {\n  kind\n  url\n  name\n  bytes\n  mime\n  width\n  height\n  durationMs\n}",
+			"params": [
+				{
+					"name": "code",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The last part of the list's address."
+				},
+				{
+					"name": "first",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "How many on a page, up to 100.",
+					"usual": "30"
+				},
+				{
+					"name": "after",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Where to go on from: the `next` of the page before."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"list",
+				"comments"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "page",
+				"of": {
+					"k": "ref",
+					"name": "Post"
+				}
+			},
+			"scopes": [
+				[
+					"people:read"
+				]
+			]
+		},
+		{
+			"id": "createList",
+			"tag": "lists",
+			"kind": "mutation",
+			"summary": "Make a list.",
+			"doc": "Make a list. It is private until it is made public.",
+			"document": "mutation createList($name:String$status:WatchStatus$color:String){createList(input:{name:$name status:$status color:$color}){...AnimeList}}fragment AnimeList on List{...AnimeListCard about createdAt updatedAt saves genres commentCount owner{...UserCard}rights{...ListRights}groups{...ListGroup}}fragment AnimeListCard on List{id code url name status color cover posters public size}fragment UserCard on User{id nickname url avatar verified}fragment ListRights on ListRights{owner member add remove arrange edit}fragment ListGroup on ListGroup{id name position}",
+			"text": "mutation createList($name: String, $status: WatchStatus, $color: String) {\n  createList(input: {name: $name, status: $status, color: $color}) {\n    ...AnimeList\n  }\n}\n\nfragment AnimeList on List {\n  ...AnimeListCard\n  about\n  createdAt\n  updatedAt\n  saves\n  genres\n  commentCount\n  owner {\n    ...UserCard\n  }\n  rights {\n    ...ListRights\n  }\n  groups {\n    ...ListGroup\n  }\n}\n\nfragment AnimeListCard on List {\n  id\n  code\n  url\n  name\n  status\n  color\n  cover\n  posters\n  public\n  size\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}\n\nfragment ListRights on ListRights {\n  owner\n  member\n  add\n  remove\n  arrange\n  edit\n}\n\nfragment ListGroup on ListGroup {\n  id\n  name\n  position\n}",
+			"params": [
+				{
+					"name": "name",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Without one it is shown as its status."
+				},
+				{
+					"name": "status",
+					"ty": {
+						"k": "ref",
+						"name": "WatchStatus"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The status everything in it will have. Leave it out for a list of your own kind."
+				},
+				{
+					"name": "color",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "`#RRGGBB`. Without one it gets the colour of its status."
+				}
+			],
+			"at": [
+				"createList"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "AnimeList"
+			},
+			"scopes": [
+				[
+					"lists:write"
+				]
+			]
+		},
+		{
+			"id": "updateList",
+			"tag": "lists",
+			"kind": "mutation",
+			"summary": "Change what a list is called, says and looks like, and who sees it.",
+			"doc": "Change what a list is called, says and looks like, and who sees it. What is left out stays.",
+			"document": "mutation updateList($id:ID!$name:String$about:String$color:String$public:Boolean){updateList(id:$id input:{name:$name about:$about color:$color public:$public}){...AnimeList}}fragment AnimeList on List{...AnimeListCard about createdAt updatedAt saves genres commentCount owner{...UserCard}rights{...ListRights}groups{...ListGroup}}fragment AnimeListCard on List{id code url name status color cover posters public size}fragment UserCard on User{id nickname url avatar verified}fragment ListRights on ListRights{owner member add remove arrange edit}fragment ListGroup on ListGroup{id name position}",
+			"text": "mutation updateList($id: ID!, $name: String, $about: String, $color: String, $public: Boolean) {\n  updateList(\n    id: $id\n    input: {name: $name, about: $about, color: $color, public: $public}\n  ) {\n    ...AnimeList\n  }\n}\n\nfragment AnimeList on List {\n  ...AnimeListCard\n  about\n  createdAt\n  updatedAt\n  saves\n  genres\n  commentCount\n  owner {\n    ...UserCard\n  }\n  rights {\n    ...ListRights\n  }\n  groups {\n    ...ListGroup\n  }\n}\n\nfragment AnimeListCard on List {\n  id\n  code\n  url\n  name\n  status\n  color\n  cover\n  posters\n  public\n  size\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}\n\nfragment ListRights on ListRights {\n  owner\n  member\n  add\n  remove\n  arrange\n  edit\n}\n\nfragment ListGroup on ListGroup {\n  id\n  name\n  position\n}",
+			"params": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The thing's `id`, as an answer gave it."
+				},
+				{
+					"name": "name",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "An empty text takes the name off."
+				},
+				{
+					"name": "about",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "What it says about itself."
+				},
+				{
+					"name": "color",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "`#RRGGBB`."
+				},
+				{
+					"name": "public",
+					"ty": {
+						"k": "bool"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Whether everybody may see it."
+				}
+			],
+			"at": [
+				"updateList"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "AnimeList"
+			},
+			"scopes": [
+				[
+					"lists:write"
+				]
+			]
+		},
+		{
+			"id": "deleteList",
+			"tag": "lists",
+			"kind": "mutation",
+			"summary": "Delete a list with everything in it.",
+			"doc": "Delete a list with everything in it. Answers with its `id`.",
+			"document": "mutation deleteList($id:ID!){deleteList(id:$id)}",
+			"text": "mutation deleteList($id: ID!) {\n  deleteList(id: $id)\n}",
+			"params": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The thing's `id`, as an answer gave it."
+				}
+			],
+			"at": [
+				"deleteList"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "string"
+			},
+			"scopes": [
+				[
+					"lists:write"
+				]
+			]
+		},
+		{
+			"id": "addToList",
+			"tag": "lists",
+			"kind": "mutation",
+			"summary": "Put an anime in a list.",
+			"doc": "Put an anime in a list. When it is there already, only the note changes. An anime has one status, so putting it in a status list takes it out of the others.",
+			"document": "mutation addToList($listId:ID!$animeId:ID!$note:String){addToList(listId:$listId animeId:$animeId note:$note){...AnimeList}}fragment AnimeList on List{...AnimeListCard about createdAt updatedAt saves genres commentCount owner{...UserCard}rights{...ListRights}groups{...ListGroup}}fragment AnimeListCard on List{id code url name status color cover posters public size}fragment UserCard on User{id nickname url avatar verified}fragment ListRights on ListRights{owner member add remove arrange edit}fragment ListGroup on ListGroup{id name position}",
+			"text": "mutation addToList($listId: ID!, $animeId: ID!, $note: String) {\n  addToList(listId: $listId, animeId: $animeId, note: $note) {\n    ...AnimeList\n  }\n}\n\nfragment AnimeList on List {\n  ...AnimeListCard\n  about\n  createdAt\n  updatedAt\n  saves\n  genres\n  commentCount\n  owner {\n    ...UserCard\n  }\n  rights {\n    ...ListRights\n  }\n  groups {\n    ...ListGroup\n  }\n}\n\nfragment AnimeListCard on List {\n  id\n  code\n  url\n  name\n  status\n  color\n  cover\n  posters\n  public\n  size\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}\n\nfragment ListRights on ListRights {\n  owner\n  member\n  add\n  remove\n  arrange\n  edit\n}\n\nfragment ListGroup on ListGroup {\n  id\n  name\n  position\n}",
+			"params": [
+				{
+					"name": "listId",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The list's `id`, not the `code` in its address."
+				},
+				{
+					"name": "animeId",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The anime's `id`, as an answer gave it."
+				},
+				{
+					"name": "note",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "A word about why it is there."
+				}
+			],
+			"at": [
+				"addToList"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "AnimeList"
+			},
+			"scopes": [
+				[
+					"lists:write"
+				]
+			]
+		},
+		{
+			"id": "removeFromList",
+			"tag": "lists",
+			"kind": "mutation",
+			"summary": "Take an anime out of a list.",
+			"doc": "Take an anime out of a list. One that is not there is not an error.",
+			"document": "mutation removeFromList($listId:ID!$animeId:ID!){removeFromList(listId:$listId animeId:$animeId){...AnimeList}}fragment AnimeList on List{...AnimeListCard about createdAt updatedAt saves genres commentCount owner{...UserCard}rights{...ListRights}groups{...ListGroup}}fragment AnimeListCard on List{id code url name status color cover posters public size}fragment UserCard on User{id nickname url avatar verified}fragment ListRights on ListRights{owner member add remove arrange edit}fragment ListGroup on ListGroup{id name position}",
+			"text": "mutation removeFromList($listId: ID!, $animeId: ID!) {\n  removeFromList(listId: $listId, animeId: $animeId) {\n    ...AnimeList\n  }\n}\n\nfragment AnimeList on List {\n  ...AnimeListCard\n  about\n  createdAt\n  updatedAt\n  saves\n  genres\n  commentCount\n  owner {\n    ...UserCard\n  }\n  rights {\n    ...ListRights\n  }\n  groups {\n    ...ListGroup\n  }\n}\n\nfragment AnimeListCard on List {\n  id\n  code\n  url\n  name\n  status\n  color\n  cover\n  posters\n  public\n  size\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}\n\nfragment ListRights on ListRights {\n  owner\n  member\n  add\n  remove\n  arrange\n  edit\n}\n\nfragment ListGroup on ListGroup {\n  id\n  name\n  position\n}",
+			"params": [
+				{
+					"name": "listId",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The list's `id`, not the `code` in its address."
+				},
+				{
+					"name": "animeId",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The anime's `id`, as an answer gave it."
+				}
+			],
+			"at": [
+				"removeFromList"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "AnimeList"
+			},
+			"scopes": [
+				[
+					"lists:write"
+				]
+			]
+		},
+		{
+			"id": "saveList",
+			"tag": "lists",
+			"kind": "mutation",
+			"summary": "Keep somebody's list among the person's saved ones.",
+			"doc": "Keep somebody's list among the person's saved ones.",
+			"document": "mutation saveList($listId:ID!){saveList(listId:$listId){...AnimeList}}fragment AnimeList on List{...AnimeListCard about createdAt updatedAt saves genres commentCount owner{...UserCard}rights{...ListRights}groups{...ListGroup}}fragment AnimeListCard on List{id code url name status color cover posters public size}fragment UserCard on User{id nickname url avatar verified}fragment ListRights on ListRights{owner member add remove arrange edit}fragment ListGroup on ListGroup{id name position}",
+			"text": "mutation saveList($listId: ID!) {\n  saveList(listId: $listId) {\n    ...AnimeList\n  }\n}\n\nfragment AnimeList on List {\n  ...AnimeListCard\n  about\n  createdAt\n  updatedAt\n  saves\n  genres\n  commentCount\n  owner {\n    ...UserCard\n  }\n  rights {\n    ...ListRights\n  }\n  groups {\n    ...ListGroup\n  }\n}\n\nfragment AnimeListCard on List {\n  id\n  code\n  url\n  name\n  status\n  color\n  cover\n  posters\n  public\n  size\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}\n\nfragment ListRights on ListRights {\n  owner\n  member\n  add\n  remove\n  arrange\n  edit\n}\n\nfragment ListGroup on ListGroup {\n  id\n  name\n  position\n}",
+			"params": [
+				{
+					"name": "listId",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The list's `id`, not the `code` in its address."
+				}
+			],
+			"at": [
+				"saveList"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "AnimeList"
+			},
+			"scopes": [
+				[
+					"lists:write"
+				]
+			]
+		},
+		{
+			"id": "unsaveList",
+			"tag": "lists",
+			"kind": "mutation",
+			"summary": "Take a list out of the saved ones.",
+			"doc": "Take a list out of the saved ones. One that is not there is not an error.",
+			"document": "mutation unsaveList($listId:ID!){unsaveList(listId:$listId){...AnimeList}}fragment AnimeList on List{...AnimeListCard about createdAt updatedAt saves genres commentCount owner{...UserCard}rights{...ListRights}groups{...ListGroup}}fragment AnimeListCard on List{id code url name status color cover posters public size}fragment UserCard on User{id nickname url avatar verified}fragment ListRights on ListRights{owner member add remove arrange edit}fragment ListGroup on ListGroup{id name position}",
+			"text": "mutation unsaveList($listId: ID!) {\n  unsaveList(listId: $listId) {\n    ...AnimeList\n  }\n}\n\nfragment AnimeList on List {\n  ...AnimeListCard\n  about\n  createdAt\n  updatedAt\n  saves\n  genres\n  commentCount\n  owner {\n    ...UserCard\n  }\n  rights {\n    ...ListRights\n  }\n  groups {\n    ...ListGroup\n  }\n}\n\nfragment AnimeListCard on List {\n  id\n  code\n  url\n  name\n  status\n  color\n  cover\n  posters\n  public\n  size\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}\n\nfragment ListRights on ListRights {\n  owner\n  member\n  add\n  remove\n  arrange\n  edit\n}\n\nfragment ListGroup on ListGroup {\n  id\n  name\n  position\n}",
+			"params": [
+				{
+					"name": "listId",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The list's `id`, not the `code` in its address."
+				}
+			],
+			"at": [
+				"unsaveList"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "AnimeList"
+			},
+			"scopes": [
+				[
+					"lists:write"
+				]
+			]
+		},
+		{
+			"id": "commentOnList",
+			"tag": "lists",
+			"kind": "mutation",
+			"summary": "Say something under a list, or about one anime in it.",
+			"doc": "Say something under a list, or about one anime in it. The owner may have closed it to answers.",
+			"document": "mutation commentOnList($listId:ID!$text:String!$animeId:ID$lang:Lang=EN){commentOnList(listId:$listId text:$text animeId:$animeId){...Post}}fragment Post on Post{id text episode createdAt likes score replyTo replies author{...UserCard}anime{...AnimeCard}attachments{...Attachment}}fragment UserCard on User{id nickname url avatar verified}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}fragment Attachment on Attachment{kind url name bytes mime width height durationMs}",
+			"text": "mutation commentOnList($listId: ID!, $text: String!, $animeId: ID, $lang: Lang = EN) {\n  commentOnList(listId: $listId, text: $text, animeId: $animeId) {\n    ...Post\n  }\n}\n\nfragment Post on Post {\n  id\n  text\n  episode\n  createdAt\n  likes\n  score\n  replyTo\n  replies\n  author {\n    ...UserCard\n  }\n  anime {\n    ...AnimeCard\n  }\n  attachments {\n    ...Attachment\n  }\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}\n\nfragment Attachment on Attachment {\n  kind\n  url\n  name\n  bytes\n  mime\n  width\n  height\n  durationMs\n}",
+			"params": [
+				{
+					"name": "listId",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The list's `id`, not the `code` in its address."
+				},
+				{
+					"name": "text",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "What to say."
+				},
+				{
+					"name": "animeId",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The anime's `id`, as an answer gave it."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"commentOnList"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "Post"
+			},
+			"scopes": [
+				[
+					"social:write"
+				]
+			]
+		},
+		{
+			"id": "user",
+			"tag": "users",
+			"kind": "query",
+			"summary": "Somebody's profile, by any name they go by.",
+			"doc": "Somebody's profile, by any name they go by.",
+			"document": "query user($nickname:String!$lang:Lang=EN){user(nickname:$nickname){...User}}fragment User on User{...UserCard otherNames banner bio about joinedAt followerCount followingCount followedByViewer followsViewer counts{...UserCounts}pinned{...AnimeCard}links{...ProfileLink}}fragment UserCard on User{id nickname url avatar verified}fragment UserCounts on UserCounts{animes episodes}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}fragment ProfileLink on ProfileLink{service address label}",
+			"text": "query user($nickname: String!, $lang: Lang = EN) {\n  user(nickname: $nickname) {\n    ...User\n  }\n}\n\nfragment User on User {\n  ...UserCard\n  otherNames\n  banner\n  bio\n  about\n  joinedAt\n  followerCount\n  followingCount\n  followedByViewer\n  followsViewer\n  counts {\n    ...UserCounts\n  }\n  pinned {\n    ...AnimeCard\n  }\n  links {\n    ...ProfileLink\n  }\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}\n\nfragment UserCounts on UserCounts {\n  animes\n  episodes\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}\n\nfragment ProfileLink on ProfileLink {\n  service\n  address\n  label\n}",
+			"params": [
+				{
+					"name": "nickname",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "Any name they go by."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"user"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "User"
+			},
+			"scopes": [
+				[
+					"people:read"
+				]
+			]
+		},
+		{
+			"id": "searchUsers",
+			"tag": "users",
+			"kind": "query",
+			"summary": "People with an account whose name has this text in it.",
+			"doc": "People with an account whose name has this text in it.",
+			"document": "query searchUsers($text:String!$first:Int=4){search(text:$text){users(first:$first){...UserCard}}}fragment UserCard on User{id nickname url avatar verified}",
+			"text": "query searchUsers($text: String!, $first: Int = 4) {\n  search(text: $text) {\n    users(first: $first) {\n      ...UserCard\n    }\n  }\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}",
+			"params": [
+				{
+					"name": "text",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "What to look for."
+				},
+				{
+					"name": "first",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "How many on a page, up to 100.",
+					"usual": "4"
+				}
+			],
+			"at": [
+				"search",
+				"users"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "array",
+				"of": {
+					"k": "ref",
+					"name": "UserCard"
+				}
+			},
+			"scopes": [
+				[
+					"catalog:read",
+					"people:read"
+				]
+			]
+		},
+		{
+			"id": "userStats",
+			"tag": "users",
+			"kind": "query",
+			"summary": "Somebody's lists in numbers.",
+			"doc": "Somebody's lists in numbers. Nothing when they keep them to themselves.",
+			"document": "query userStats($nickname:String!){user(nickname:$nickname){stats{...ListStats}}}fragment ListStats on ListStats{planned watching rewatching paused done dropped episodes minutes rated averageScore}",
+			"text": "query userStats($nickname: String!) {\n  user(nickname: $nickname) {\n    stats {\n      ...ListStats\n    }\n  }\n}\n\nfragment ListStats on ListStats {\n  planned\n  watching\n  rewatching\n  paused\n  done\n  dropped\n  episodes\n  minutes\n  rated\n  averageScore\n}",
+			"params": [
+				{
+					"name": "nickname",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "Any name they go by."
+				}
+			],
+			"at": [
+				"user",
+				"stats"
+			],
+			"maybe": true,
+			"ok": {
+				"k": "ref",
+				"name": "ListStats"
+			},
+			"scopes": [
+				[
+					"people:read"
+				]
+			]
+		},
+		{
+			"id": "userLists",
+			"tag": "users",
+			"kind": "query",
+			"summary": "Somebody's lists that you may see, in the order they keep them.",
+			"doc": "Somebody's lists that you may see, in the order they keep them.",
+			"document": "query userLists($nickname:String!$first:Int=30$after:String){user(nickname:$nickname){lists(first:$first after:$after){nodes{...AnimeListCard}next}}}fragment AnimeListCard on List{id code url name status color cover posters public size}",
+			"text": "query userLists($nickname: String!, $first: Int = 30, $after: String) {\n  user(nickname: $nickname) {\n    lists(first: $first, after: $after) {\n      nodes {\n        ...AnimeListCard\n      }\n      next\n    }\n  }\n}\n\nfragment AnimeListCard on List {\n  id\n  code\n  url\n  name\n  status\n  color\n  cover\n  posters\n  public\n  size\n}",
+			"params": [
+				{
+					"name": "nickname",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "Any name they go by."
+				},
+				{
+					"name": "first",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "How many on a page, up to 100.",
+					"usual": "30"
+				},
+				{
+					"name": "after",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Where to go on from: the `next` of the page before."
+				}
+			],
+			"at": [
+				"user",
+				"lists"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "page",
+				"of": {
+					"k": "ref",
+					"name": "AnimeListCard"
+				}
+			},
+			"scopes": [
+				[
+					"people:read"
+				]
+			]
+		},
+		{
+			"id": "userFollowers",
+			"tag": "users",
+			"kind": "query",
+			"summary": "Who follows somebody, the newest first.",
+			"doc": "Who follows somebody, the newest first. Refused when they hide it.",
+			"document": "query userFollowers($nickname:String!$first:Int=30$after:String){user(nickname:$nickname){followers(first:$first after:$after){nodes{...UserCard}next}}}fragment UserCard on User{id nickname url avatar verified}",
+			"text": "query userFollowers($nickname: String!, $first: Int = 30, $after: String) {\n  user(nickname: $nickname) {\n    followers(first: $first, after: $after) {\n      nodes {\n        ...UserCard\n      }\n      next\n    }\n  }\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}",
+			"params": [
+				{
+					"name": "nickname",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "Any name they go by."
+				},
+				{
+					"name": "first",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "How many on a page, up to 100.",
+					"usual": "30"
+				},
+				{
+					"name": "after",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Where to go on from: the `next` of the page before."
+				}
+			],
+			"at": [
+				"user",
+				"followers"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "page",
+				"of": {
+					"k": "ref",
+					"name": "UserCard"
+				}
+			},
+			"scopes": [
+				[
+					"people:read"
+				]
+			]
+		},
+		{
+			"id": "userFollowing",
+			"tag": "users",
+			"kind": "query",
+			"summary": "Whom somebody follows, the newest first.",
+			"doc": "Whom somebody follows, the newest first. Refused when they hide it.",
+			"document": "query userFollowing($nickname:String!$first:Int=30$after:String){user(nickname:$nickname){following(first:$first after:$after){nodes{...UserCard}next}}}fragment UserCard on User{id nickname url avatar verified}",
+			"text": "query userFollowing($nickname: String!, $first: Int = 30, $after: String) {\n  user(nickname: $nickname) {\n    following(first: $first, after: $after) {\n      nodes {\n        ...UserCard\n      }\n      next\n    }\n  }\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}",
+			"params": [
+				{
+					"name": "nickname",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "Any name they go by."
+				},
+				{
+					"name": "first",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "How many on a page, up to 100.",
+					"usual": "30"
+				},
+				{
+					"name": "after",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Where to go on from: the `next` of the page before."
+				}
+			],
+			"at": [
+				"user",
+				"following"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "page",
+				"of": {
+					"k": "ref",
+					"name": "UserCard"
+				}
+			},
+			"scopes": [
+				[
+					"people:read"
+				]
+			]
+		},
+		{
+			"id": "posts",
+			"tag": "social",
+			"kind": "query",
+			"summary": "What people wrote, the newest first: everybody, one person, or about one anime.",
+			"doc": "What people wrote, the newest first: everybody, one person, or about one anime. Give at most one of the two. Answers are in `replies`.",
+			"document": "query posts($author:String$animeId:ID$first:Int=30$after:String$lang:Lang=EN){posts(author:$author animeId:$animeId first:$first after:$after){nodes{...Post}next}}fragment Post on Post{id text episode createdAt likes score replyTo replies author{...UserCard}anime{...AnimeCard}attachments{...Attachment}}fragment UserCard on User{id nickname url avatar verified}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}fragment Attachment on Attachment{kind url name bytes mime width height durationMs}",
+			"text": "query posts($author: String, $animeId: ID, $first: Int = 30, $after: String, $lang: Lang = EN) {\n  posts(author: $author, animeId: $animeId, first: $first, after: $after) {\n    nodes {\n      ...Post\n    }\n    next\n  }\n}\n\nfragment Post on Post {\n  id\n  text\n  episode\n  createdAt\n  likes\n  score\n  replyTo\n  replies\n  author {\n    ...UserCard\n  }\n  anime {\n    ...AnimeCard\n  }\n  attachments {\n    ...Attachment\n  }\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}\n\nfragment Attachment on Attachment {\n  kind\n  url\n  name\n  bytes\n  mime\n  width\n  height\n  durationMs\n}",
+			"params": [
+				{
+					"name": "author",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "By any name they go by."
+				},
+				{
+					"name": "animeId",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The anime's `id`, as an answer gave it."
+				},
+				{
+					"name": "first",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "How many on a page, up to 100.",
+					"usual": "30"
+				},
+				{
+					"name": "after",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Where to go on from: the `next` of the page before."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"posts"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "page",
+				"of": {
+					"k": "ref",
+					"name": "Post"
+				}
+			},
+			"scopes": [
+				[
+					"people:read"
+				],
+				[
+					"social:read"
+				]
+			]
+		},
+		{
+			"id": "post",
+			"tag": "social",
+			"kind": "query",
+			"summary": "One post.",
+			"doc": "One post. One that is gone, or that you may not see, is like one that never was.",
+			"document": "query post($id:ID!$lang:Lang=EN){post(id:$id){...Post}}fragment Post on Post{id text episode createdAt likes score replyTo replies author{...UserCard}anime{...AnimeCard}attachments{...Attachment}}fragment UserCard on User{id nickname url avatar verified}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}fragment Attachment on Attachment{kind url name bytes mime width height durationMs}",
+			"text": "query post($id: ID!, $lang: Lang = EN) {\n  post(id: $id) {\n    ...Post\n  }\n}\n\nfragment Post on Post {\n  id\n  text\n  episode\n  createdAt\n  likes\n  score\n  replyTo\n  replies\n  author {\n    ...UserCard\n  }\n  anime {\n    ...AnimeCard\n  }\n  attachments {\n    ...Attachment\n  }\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}\n\nfragment Attachment on Attachment {\n  kind\n  url\n  name\n  bytes\n  mime\n  width\n  height\n  durationMs\n}",
+			"params": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The thing's `id`, as an answer gave it."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"post"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "Post"
+			},
+			"scopes": [
+				[
+					"people:read"
+				],
+				[
+					"social:read"
+				]
+			]
+		},
+		{
+			"id": "replies",
+			"tag": "social",
+			"kind": "query",
+			"summary": "The answers under a post, the newest first.",
+			"doc": "The answers under a post, the newest first.",
+			"document": "query replies($postId:ID!$first:Int=30$after:String$lang:Lang=EN){replies(postId:$postId first:$first after:$after){nodes{...Post}next}}fragment Post on Post{id text episode createdAt likes score replyTo replies author{...UserCard}anime{...AnimeCard}attachments{...Attachment}}fragment UserCard on User{id nickname url avatar verified}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}fragment Attachment on Attachment{kind url name bytes mime width height durationMs}",
+			"text": "query replies($postId: ID!, $first: Int = 30, $after: String, $lang: Lang = EN) {\n  replies(postId: $postId, first: $first, after: $after) {\n    nodes {\n      ...Post\n    }\n    next\n  }\n}\n\nfragment Post on Post {\n  id\n  text\n  episode\n  createdAt\n  likes\n  score\n  replyTo\n  replies\n  author {\n    ...UserCard\n  }\n  anime {\n    ...AnimeCard\n  }\n  attachments {\n    ...Attachment\n  }\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}\n\nfragment Attachment on Attachment {\n  kind\n  url\n  name\n  bytes\n  mime\n  width\n  height\n  durationMs\n}",
+			"params": [
+				{
+					"name": "postId",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The post's `id`."
+				},
+				{
+					"name": "first",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "How many on a page, up to 100.",
+					"usual": "30"
+				},
+				{
+					"name": "after",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "Where to go on from: the `next` of the page before."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"replies"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "page",
+				"of": {
+					"k": "ref",
+					"name": "Post"
+				}
+			},
+			"scopes": [
+				[
+					"people:read"
+				],
+				[
+					"social:read"
+				]
+			]
+		},
+		{
+			"id": "searchPosts",
+			"tag": "social",
+			"kind": "query",
+			"summary": "Posts that have this text in them, the newest first.",
+			"doc": "Posts that have this text in them, the newest first.",
+			"document": "query searchPosts($text:String!$first:Int=3$lang:Lang=EN){search(text:$text){posts(first:$first){...Post}}}fragment Post on Post{id text episode createdAt likes score replyTo replies author{...UserCard}anime{...AnimeCard}attachments{...Attachment}}fragment UserCard on User{id nickname url avatar verified}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}fragment Attachment on Attachment{kind url name bytes mime width height durationMs}",
+			"text": "query searchPosts($text: String!, $first: Int = 3, $lang: Lang = EN) {\n  search(text: $text) {\n    posts(first: $first) {\n      ...Post\n    }\n  }\n}\n\nfragment Post on Post {\n  id\n  text\n  episode\n  createdAt\n  likes\n  score\n  replyTo\n  replies\n  author {\n    ...UserCard\n  }\n  anime {\n    ...AnimeCard\n  }\n  attachments {\n    ...Attachment\n  }\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}\n\nfragment Attachment on Attachment {\n  kind\n  url\n  name\n  bytes\n  mime\n  width\n  height\n  durationMs\n}",
+			"params": [
+				{
+					"name": "text",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "What to look for."
+				},
+				{
+					"name": "first",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "How many on a page, up to 100.",
+					"usual": "3"
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"search",
+				"posts"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "array",
+				"of": {
+					"k": "ref",
+					"name": "Post"
+				}
+			},
+			"scopes": [
+				[
+					"catalog:read",
+					"people:read"
+				],
+				[
+					"catalog:read",
+					"social:read"
+				]
+			]
+		},
+		{
+			"id": "createPost",
+			"tag": "social",
+			"kind": "mutation",
+			"summary": "Write a post: on the person's timeline, about an anime, or under another post.",
+			"doc": "Write a post: on the person's timeline, about an anime, or under another post.",
+			"document": "mutation createPost($text:String!$animeId:ID$episode:Int$replyTo:ID$lang:Lang=EN){createPost(input:{text:$text animeId:$animeId episode:$episode replyTo:$replyTo}){...Post}}fragment Post on Post{id text episode createdAt likes score replyTo replies author{...UserCard}anime{...AnimeCard}attachments{...Attachment}}fragment UserCard on User{id nickname url avatar verified}fragment AnimeCard on Anime{id shikimoriId url name(lang:$lang)originalName(lang:$lang)poster kind status year episodes adult score{...Score}}fragment Score on Score{value acyka votes outside}fragment Attachment on Attachment{kind url name bytes mime width height durationMs}",
+			"text": "mutation createPost($text: String!, $animeId: ID, $episode: Int, $replyTo: ID, $lang: Lang = EN) {\n  createPost(\n    input: {text: $text, animeId: $animeId, episode: $episode, replyTo: $replyTo}\n  ) {\n    ...Post\n  }\n}\n\nfragment Post on Post {\n  id\n  text\n  episode\n  createdAt\n  likes\n  score\n  replyTo\n  replies\n  author {\n    ...UserCard\n  }\n  anime {\n    ...AnimeCard\n  }\n  attachments {\n    ...Attachment\n  }\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}\n\nfragment AnimeCard on Anime {\n  id\n  shikimoriId\n  url\n  name(lang: $lang)\n  originalName(lang: $lang)\n  poster\n  kind\n  status\n  year\n  episodes\n  adult\n  score {\n    ...Score\n  }\n}\n\nfragment Score on Score {\n  value\n  acyka\n  votes\n  outside\n}\n\nfragment Attachment on Attachment {\n  kind\n  url\n  name\n  bytes\n  mime\n  width\n  height\n  durationMs\n}",
+			"params": [
+				{
+					"name": "text",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "What to look for."
+				},
+				{
+					"name": "animeId",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The anime it is about."
+				},
+				{
+					"name": "episode",
+					"ty": {
+						"k": "int"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The episode it is about."
+				},
+				{
+					"name": "replyTo",
+					"ty": {
+						"k": "string"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The post it answers."
+				},
+				{
+					"name": "lang",
+					"ty": {
+						"k": "ref",
+						"name": "Lang"
+					},
+					"required": false,
+					"written": false,
+					"doc": "The language of names and texts.",
+					"usual": "EN"
+				}
+			],
+			"at": [
+				"createPost"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "Post"
+			},
+			"scopes": [
+				[
+					"social:write"
+				]
+			]
+		},
+		{
+			"id": "deletePost",
+			"tag": "social",
+			"kind": "mutation",
+			"summary": "Delete a post of the person's own.",
+			"doc": "Delete a post of the person's own. Answers with its `id`.",
+			"document": "mutation deletePost($id:ID!){deletePost(id:$id)}",
+			"text": "mutation deletePost($id: ID!) {\n  deletePost(id: $id)\n}",
+			"params": [
+				{
+					"name": "id",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The thing's `id`, as an answer gave it."
+				}
+			],
+			"at": [
+				"deletePost"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "string"
+			},
+			"scopes": [
+				[
+					"social:write"
+				]
+			]
+		},
+		{
+			"id": "vote",
+			"tag": "social",
+			"kind": "mutation",
+			"summary": "Vote on a post: 1 is up, -1 is down, 0 takes the vote back.",
+			"doc": "Vote on a post: 1 is up, -1 is down, 0 takes the vote back. Answers with the vote.",
+			"document": "mutation vote($postId:ID!$value:Int!){vote(postId:$postId value:$value)}",
+			"text": "mutation vote($postId: ID!, $value: Int!) {\n  vote(postId: $postId, value: $value)\n}",
+			"params": [
+				{
+					"name": "postId",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The post's `id`."
+				},
+				{
+					"name": "value",
+					"ty": {
+						"k": "int"
+					},
+					"required": true,
+					"written": false,
+					"doc": "1, -1 or 0."
+				}
+			],
+			"at": [
+				"vote"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "int"
+			},
+			"scopes": [
+				[
+					"social:write"
+				]
+			]
+		},
+		{
+			"id": "follow",
+			"tag": "social",
+			"kind": "mutation",
+			"summary": "Follow somebody.",
+			"doc": "Follow somebody. Following them already is not an error.",
+			"document": "mutation follow($userId:ID!){follow(userId:$userId){...UserCard}}fragment UserCard on User{id nickname url avatar verified}",
+			"text": "mutation follow($userId: ID!) {\n  follow(userId: $userId) {\n    ...UserCard\n  }\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}",
+			"params": [
+				{
+					"name": "userId",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The person's `id`, not their nickname."
+				}
+			],
+			"at": [
+				"follow"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "UserCard"
+			},
+			"scopes": [
+				[
+					"social:write"
+				]
+			]
+		},
+		{
+			"id": "unfollow",
+			"tag": "social",
+			"kind": "mutation",
+			"summary": "Stop following somebody.",
+			"doc": "Stop following somebody. Not following them is not an error.",
+			"document": "mutation unfollow($userId:ID!){unfollow(userId:$userId){...UserCard}}fragment UserCard on User{id nickname url avatar verified}",
+			"text": "mutation unfollow($userId: ID!) {\n  unfollow(userId: $userId) {\n    ...UserCard\n  }\n}\n\nfragment UserCard on User {\n  id\n  nickname\n  url\n  avatar\n  verified\n}",
+			"params": [
+				{
+					"name": "userId",
+					"ty": {
+						"k": "string"
+					},
+					"required": true,
+					"written": false,
+					"doc": "The person's `id`, not their nickname."
+				}
+			],
+			"at": [
+				"unfollow"
+			],
+			"maybe": false,
+			"ok": {
+				"k": "ref",
+				"name": "UserCard"
+			},
+			"scopes": [
+				[
+					"social:write"
+				]
+			]
+		}
+	],
+	"scopes": [
+		"catalog:read",
+		"email",
+		"lists:read",
+		"lists:write",
+		"people:read",
+		"profile",
+		"social:read",
+		"social:write"
+	]
+}

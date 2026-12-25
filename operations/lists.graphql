@@ -1,0 +1,113 @@
+# lists, and what somebody watches, has watched and thinks of it
+
+# Put an anime under a status, or take it out from under one with `null`. The
+# episode and the score stay.
+mutation setStatus($animeId: ID!, $status: WatchStatus @written, $lang: Lang = EN) {
+  setStatus(animeId: $animeId, status: $status) {
+    ...Entry
+  }
+}
+
+# Say which episode the person has watched up to. The first episode of an anime
+# with no status, or a planned one, makes it `WATCHING`.
+mutation setProgress($animeId: ID!, $episode: Int!, $rewatching: Boolean, $lang: Lang = EN) {
+  setProgress(animeId: $animeId, episode: $episode, rewatching: $rewatching) {
+    ...Entry
+  }
+}
+
+# Score an anime from 1 to 10, or take the score back with `null`.
+mutation rate($animeId: ID!, $score: Int @written, $lang: Lang = EN) {
+  rate(animeId: $animeId, score: $score) {
+    ...Entry
+  }
+}
+
+# A list by its `code`, the last part of its address. One you may not see is like
+# one that does not exist.
+query list($code: String!) {
+  list(code: $code) {
+    ...AnimeList
+  }
+}
+
+# What is in a list.
+query listItems($code: String!, $sort: ListSort = ARRANGED, $text: String, $first: Int = 30, $after: String, $lang: Lang = EN) {
+  list(code: $code) {
+    items(sort: $sort, text: $text, first: $first, after: $after) {
+      nodes {
+        ...ListItem
+      }
+      next
+    }
+  }
+}
+
+# What is said under a list, the newest first.
+query listComments($code: String!, $first: Int = 30, $after: String, $lang: Lang = EN) {
+  list(code: $code) {
+    comments(first: $first, after: $after) {
+      nodes {
+        ...Post
+      }
+      next
+    }
+  }
+}
+
+# Make a list. It is private until it is made public.
+mutation createList($name: String, $status: WatchStatus, $color: String) {
+  createList(input: { name: $name, status: $status, color: $color }) {
+    ...AnimeList
+  }
+}
+
+# Change what a list is called, says and looks like, and who sees it. What is left
+# out stays.
+mutation updateList($id: ID!, $name: String, $about: String, $color: String, $public: Boolean) {
+  updateList(id: $id, input: { name: $name, about: $about, color: $color, public: $public }) {
+    ...AnimeList
+  }
+}
+
+# Delete a list with everything in it. Answers with its `id`.
+mutation deleteList($id: ID!) {
+  deleteList(id: $id)
+}
+
+# Put an anime in a list. When it is there already, only the note changes. An
+# anime has one status, so putting it in a status list takes it out of the others.
+mutation addToList($listId: ID!, $animeId: ID!, $note: String) {
+  addToList(listId: $listId, animeId: $animeId, note: $note) {
+    ...AnimeList
+  }
+}
+
+# Take an anime out of a list. One that is not there is not an error.
+mutation removeFromList($listId: ID!, $animeId: ID!) {
+  removeFromList(listId: $listId, animeId: $animeId) {
+    ...AnimeList
+  }
+}
+
+# Keep somebody's list among the person's saved ones.
+mutation saveList($listId: ID!) {
+  saveList(listId: $listId) {
+    ...AnimeList
+  }
+}
+
+# Take a list out of the saved ones. One that is not there is not an error.
+mutation unsaveList($listId: ID!) {
+  unsaveList(listId: $listId) {
+    ...AnimeList
+  }
+}
+
+# Say something under a list, or about one anime in it. The owner may have closed
+# it to answers.
+mutation commentOnList($listId: ID!, $text: String!, $animeId: ID, $lang: Lang = EN) {
+  commentOnList(listId: $listId, text: $text, animeId: $animeId) {
+    ...Post
+  }
+}

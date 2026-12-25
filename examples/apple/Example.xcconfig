@@ -1,0 +1,6 @@
+// Yours, from console.acyka.dev. The Team ID is the one on the card in the console.
+ACYKA_CLIENT_ID = YOUR_CLIENT_ID
+// the App URL without https://
+ACYKA_LOGIN_HOST = app100001.login.acyka.dev
+PRODUCT_BUNDLE_IDENTIFIER = cc.acyka.example
+DEVELOPMENT_TEAM =

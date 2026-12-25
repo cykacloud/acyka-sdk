@@ -1,0 +1,79 @@
+# What a webhook carries in its `data`, one type to an event.
+#
+# This is what the server sends, written down for whoever receives it. Names, ids and
+# words are the schema's: what an event says can be asked about as it is.
+
+directive @event(type: String!, needs: String!) on OBJECT
+
+"An episode has aired and can be watched on Acyka. It is about the catalogue, so every application hears it."
+type EpisodeAired @event(type: "episode.aired", needs: "catalog:read") {
+  animeId: ID!
+  "Its number on Shikimori."
+  shikimoriId: Int!
+  episode: Int!
+}
+
+"Somebody put an anime in a list of theirs."
+type ListItemAdded @event(type: "list.item_added", needs: "lists:read") {
+  "Whose list it is."
+  userId: ID!
+  "The `code` of the list."
+  listCode: String!
+  "The status the list is for. `null` for a list that is not about one."
+  status: WatchStatus
+  animeId: ID!
+  "Its number on Shikimori."
+  shikimoriId: Int!
+}
+
+"Somebody took an anime out of a list of theirs."
+type ListItemRemoved @event(type: "list.item_removed", needs: "lists:read") {
+  "Whose list it is."
+  userId: ID!
+  "The `code` of the list."
+  listCode: String!
+  "The status the list is for. `null` for a list that is not about one."
+  status: WatchStatus
+  animeId: ID!
+  "Its number on Shikimori."
+  shikimoriId: Int!
+}
+
+"Somebody scored an anime, or took the score back."
+type AnimeRated @event(type: "anime.rated", needs: "lists:read") {
+  userId: ID!
+  animeId: ID!
+  "Its number on Shikimori."
+  shikimoriId: Int!
+  "From 1 to 10. `null` when it was taken back."
+  score: Int
+}
+
+"Somebody wrote a post."
+type PostCreated @event(type: "post.created", needs: "social:read") {
+  userId: ID!
+  postId: ID!
+  text: String!
+  "The anime it is about."
+  animeId: ID
+  "The episode it is about."
+  episode: Int
+  "The post it answers."
+  replyTo: ID
+}
+
+"Somebody started following somebody."
+type FollowAdded @event(type: "follow.added", needs: "social:read") {
+  "Who follows."
+  userId: ID!
+  "Whom they follow."
+  followedId: ID!
+}
+
+"Somebody stopped following somebody."
+type FollowRemoved @event(type: "follow.removed", needs: "social:read") {
+  "Who followed."
+  userId: ID!
+  "Whom they followed."
+  followedId: ID!
+}
