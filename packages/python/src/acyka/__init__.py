@@ -65,7 +65,7 @@ from .models import *  # noqa: F401,F403
 from .models import EVENTS, SCOPES, Page
 from .webhooks import BadSignature, Delivery, verify
 
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 
 
 def _holder(

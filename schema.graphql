@@ -74,6 +74,15 @@ type Query {
   "The answers under a post, the newest first."
   replies(postId: ID!, first: Int = 30, after: String): PostPage! @needs(anyOf: ["people:read", "social:read"])
 
+  "The applications other people made that are in the showcase on acyka.dev, the newest first."
+  apps(kind: AppKind, first: Int = 30, after: String): AppPage! @needs(anyOf: ["catalog:read", "people:read"])
+
+  """
+  One application by its `slug`, the last part of its address on acyka.dev.
+  `null` when there is none, and when its developer keeps it to themselves.
+  """
+  app(slug: String!): App @needs(anyOf: ["catalog:read", "people:read"])
+
   "The person who signed in to your application. `null` when the token has nobody behind it."
   viewer: Viewer
 }
@@ -251,6 +260,40 @@ type SearchResult {
   posts(first: Int = 3): [Post!]! @needs(anyOf: ["people:read", "social:read"])
 }
 
+"""
+An application somebody made with this API. Its developer chooses what is told
+about it, so whatever is `null` is theirs to keep.
+"""
+type App {
+  slug: String!
+  name: String!
+  "Its page on acyka.dev."
+  url: Url!
+  "One line about it."
+  summary: String!
+  description: String!
+  logo: Url
+  screenshots: [Url!]!
+  kinds: [AppKind!]!
+  website: Url
+  "Where its code is."
+  source: Url
+  "Acyka has checked who made it."
+  verified: Boolean!
+  "More than this many people use it: 10, 50, 100, 500 and so on, never the exact number."
+  users: Int
+  "What it may ask a person to be let into, by the names in the documentation."
+  scopes: [String!]!
+  developer: User @needs(anyOf: ["people:read"])
+}
+
+"A page of applications."
+type AppPage {
+  nodes: [App!]!
+  "Give it as `after` to get the next page. `null` on the last one."
+  next: String
+}
+
 "Somebody in an anime."
 type Character {
   id: ID!
@@ -348,6 +391,8 @@ type User {
   verified: Boolean!
   "The anime at the top of their page."
   pinned: Anime
+  "The anime they have playing right now. `null` when nothing plays, and when they do not show it to the reader."
+  watching: Anime
   "Where else they are, in their order."
   links: [ProfileLink!]!
   joinedAt: DateTime
@@ -728,6 +773,18 @@ enum AnimeKind {
   TV_SPECIAL
   MUSIC
   OTHER
+}
+
+"What an application is."
+enum AppKind {
+  SITE
+  BOT
+  "For a phone."
+  PHONE
+  "For a computer."
+  DESKTOP
+  "A library, a command, an extension."
+  TOOL
 }
 
 "Where an anime is in its run."

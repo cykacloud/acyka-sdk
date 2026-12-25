@@ -27,7 +27,7 @@ Mac around it. [How it works](https://acyka.dev/en/native).
 They are installed from `acyka.dev/packages`, where every release goes:
 
 ```bash
-V=1.2.0   # one version for all of them, the newest tag of this repository
+V=1.2.1   # one version for all of them, the newest tag of this repository
 
 # TypeScript
 echo '@acyka:registry=https://acyka.dev/packages/npm/' >> .npmrc

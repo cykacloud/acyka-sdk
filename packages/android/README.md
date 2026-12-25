@@ -13,7 +13,7 @@ android {
 }
 
 dependencies {
-    implementation("cc.acyka:login-android:1.2.0")
+    implementation("cc.acyka:login-android:1.2.1")
 }
 ```
 

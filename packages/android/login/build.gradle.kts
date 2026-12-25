@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "cc.acyka"
-version = "1.2.0"
+version = "1.2.1"
 description = "Sign in with Acyka on Android: through the installed app, or the browser without it."
 
 android {

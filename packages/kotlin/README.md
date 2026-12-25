@@ -8,7 +8,7 @@ The [Acyka](https://acyka.cc) API for Kotlin: the anime catalogue, public profil
 
 ```kotlin
 dependencies {
-    implementation("cc.acyka:acyka:1.2.0")
+    implementation("cc.acyka:acyka:1.2.1")
 }
 ```
 

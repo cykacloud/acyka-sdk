@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(acyka VERSION 1.2.0 LANGUAGES CXX
+project(acyka VERSION 1.2.1 LANGUAGES CXX
         DESCRIPTION "The Acyka API for C++")
 
 # Header-only. A client library that has to be built and linked is one whose

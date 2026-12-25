@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "cc.acyka"
-version = "1.2.0"
+version = "1.2.1"
 description = "The Acyka API: the anime catalogue, public profiles, lists and posts."
 
 repositories {

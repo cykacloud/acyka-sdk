@@ -8,7 +8,7 @@ The [Acyka](https://acyka.cc) API for C++: the anime catalogue, public profiles,
 
 ```cmake
 include(FetchContent)
-FetchContent_Declare(acyka URL https://acyka.dev/packages/cpp/acyka-1.2.0.tar.gz)
+FetchContent_Declare(acyka URL https://acyka.dev/packages/cpp/acyka-1.2.1.tar.gz)
 FetchContent_MakeAvailable(acyka)
 
 target_link_libraries(your_app PRIVATE acyka::acyka)
